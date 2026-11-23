@@ -1,0 +1,12 @@
+{
+  "version": "2.0",
+  "routeKey": "$default",
+  "rawPath": "/api/me",
+  "rawQueryString": "",
+  "headers": {"host": "example.lambda-url.us-east-1.on.aws", "authorization": "Bearer fixture-token"},
+  "requestContext": {
+    "stage": "$default",
+    "http": {"method": "GET", "path": "/api/me", "protocol": "HTTP/1.1", "sourceIp": "192.0.2.20"}
+  },
+  "isBase64Encoded": false
+}

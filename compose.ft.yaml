@@ -1,0 +1,99 @@
+name: showboat-ft
+
+services:
+  localstack:
+    # Community edition: runs with no account or auth token. Images from the
+    # calendar-versioned releases (2026.x, and `latest`) require a token to start.
+    # See "LocalStack version" in shipshape/docs/functional-testing.md before changing.
+    image: localstack/localstack:4.12.0@sha256:0df3a97da57de03a588c05d9b8f390f15c7033fc7c4512f94619d344bc3cd317
+    environment:
+      SERVICES: "ses,dynamodb"
+      AWS_DEFAULT_REGION: "us-east-1"
+      AWS_ACCESS_KEY_ID: "test"
+      AWS_SECRET_ACCESS_KEY: "test"
+      EAGER_SERVICE_LOADING: "1"
+      DEBUG: "0"
+    ports:
+      - "127.0.0.1:4566:4566"
+    volumes:
+      - ./shipshape/api/ft/localstack-init.sh:/etc/localstack/init/ready.d/10-shipshape.sh:ro
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - "import json,urllib.request; d=json.load(urllib.request.urlopen('http://localhost:4566/_localstack/init/ready',timeout=3)); assert d['completed'] and d['scripts'] and all(s['state']=='SUCCESSFUL' for s in d['scripts'])"
+      interval: 3s
+      timeout: 5s
+      retries: 40
+      start_period: 10s
+    networks: [functional]
+
+  api:
+    build:
+      context: ./shipshape/api
+      target: api
+    environment:
+      SHIPSHAPE_DEV: "true"
+      SHIPSHAPE_LOG_LEVEL: "${SHIPSHAPE_LOG_LEVEL:-info}"
+      # Local convenience only; the aws backend rejects this opt-in.
+      SHIPSHAPE_DEV_LOG_OTP: "${SHIPSHAPE_DEV_LOG_OTP:-true}"
+      SHIPSHAPE_LISTEN_ADDR: "0.0.0.0:8080"
+      SHIPSHAPE_ADMIN_EMAILS: "ft-admin@example.com,lifecycle@example.com,replacement@example.com,attempts@example.com,requests@example.com,concurrent@example.com,issuance@example.com,expiry@example.com,restart@example.com,danthehitman@gmail.com"
+      SHIPSHAPE_AUTH_REQUESTS_PER_MINUTE: "300"
+      SHIPSHAPE_BACKEND: "local-aws"
+      SHIPSHAPE_AWS_ENDPOINT: "http://localstack:4566"
+      AWS_REGION: "us-east-1"
+      SHIPSHAPE_AUTH_TABLE: "shipshape-ft-auth"
+      SHIPSHAPE_EMAIL_FROM: "shipshape@example.com"
+      # Public fixture key, NOT a deployment secret. Stable across API restarts.
+      SHIPSHAPE_OTP_KEY: "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    ports:
+      - "127.0.0.1:${SHIPSHAPE_FT_PORT:-18080}:8080"
+    depends_on:
+      localstack:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:8080/healthz",
+        ]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+      start_period: 2s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [functional]
+
+  functional-tests:
+    profiles: [tests]
+    build:
+      context: ./shipshape/api
+      target: functional-tests
+    environment:
+      SHIPSHAPE_FT_URL: "http://api:8080"
+      SHIPSHAPE_FT_AWS_URL: "http://localstack:4566"
+      SHIPSHAPE_FT_STATE: "/state/restart.json"
+    volumes:
+      - ft-state:/state
+    depends_on:
+      api:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [functional]
+
+volumes:
+  ft-state:
+
+networks:
+  functional:
+    driver: bridge

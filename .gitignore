@@ -1,0 +1,20 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Build and test output
+**/bin/
+**/coverage.out
+**/*.test
+
+# Local toolchain, Terraform state/plans/config, deployment artifacts
+.tools/
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfplan
+**/*.tfvars
+!**/*.tfvars.example
+**/backend.hcl
+**/crash.log

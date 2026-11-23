@@ -1,1 +1,62 @@
-# showboat
+# Showboat
+
+A public portfolio evolving into a digital magazine, with a private engineering
+workbench for selected features and demonstrations. This source repository is
+private; no employer repositories or code are involved.
+
+The first magazine issue will be Dan's resume. The first planned UI feature is
+Shipshape's conversation-to-repository workflow, inside a shared header/panel
+shell. See the [UI and Shipshape design](docs/showboat-ui-and-shipshape.md) for
+agreed scope and decisions to resolve before implementation. The
+[browser session and hosting direction](docs/browser-sessions-and-hosting.md)
+covers refresh-persistent sign-in, public development and future site migration.
+See [hosting adoption](docs/showboat-hosting-adoption.md) for the prepared
+import-only plan to manage the existing public hosting with Terraform.
+
+## Shipshape
+
+An agent-assisted project bootstrapper, developed within this repository.
+
+The first implemented slice is its Go authentication API: email OTP sign-in,
+bearer-token sessions, SES/DynamoDB adapters tested in LocalStack, and a protected
+identity endpoint. Agent orchestration, GitHub
+operations, the browser UI, and the Rust TUI are not implemented yet.
+
+- [Shipshape overview](shipshape/README.md)
+- [Run the API](shipshape/api/README.md)
+- [Container functional tests](shipshape/docs/functional-testing.md)
+- [Request logging and error handling](shipshape/docs/http-observability.md)
+- [Architecture and security boundaries](shipshape/docs/architecture.md)
+- [Thin local Lambda verification](shipshape/docs/lambda-local.md)
+- [AWS development deployment plan](shipshape/docs/aws-deployment.md)
+- [AWS ownership inventory](shipshape/docs/aws-inventory.md)
+
+## Local functional environment
+
+Requires Docker Compose and Make. Run from this directory:
+
+```sh
+make unit-tests        # Go unit/in-process tests; no containers required
+make ft-up             # Start and wait for health; API on 127.0.0.1:18080
+make functional-tests  # Reset FT, test auth + actual API restart, leave services up
+make ft-logs           # Follow development logs (may contain OTPs)
+make ft-down           # Stop environment
+make ft-reset          # Stop and remove functional data volumes
+make lambda-smoke      # Separate packaged Lambda runtime smoke; auto-cleanup
+```
+
+The first build downloads Go, Alpine, and a pinned LocalStack image. Functional
+tests exercise SES email capture, DynamoDB state, concurrent OTP handling, and
+session/pending-code persistence across API restarts. All AWS calls use explicit
+local endpoints and fake credentials. The AWS development application and OTP
+key are deployed; the operator has verified the real sign-in/session/logout flow.
+See the deployment and operations guides for current status and cloud safeguards.
+
+Read-only infrastructure checks:
+
+```sh
+make tf-check
+make aws-plan             # Existing deployment: build ZIP and review remote-state plan
+```
+
+Read the deployment guide before any apply or secret-creation command.

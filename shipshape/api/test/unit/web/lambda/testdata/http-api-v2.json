@@ -1,0 +1,13 @@
+{
+  "version": "2.0",
+  "routeKey": "ANY /{proxy+}",
+  "rawPath": "/healthz",
+  "rawQueryString": "",
+  "headers": {"host": "example.execute-api.us-east-1.amazonaws.com"},
+  "pathParameters": {"proxy": "incorrect-path-must-not-be-used"},
+  "requestContext": {
+    "stage": "$default",
+    "http": {"method": "GET", "path": "/healthz", "protocol": "HTTP/1.1", "sourceIp": "192.0.2.10"}
+  },
+  "isBase64Encoded": false
+}

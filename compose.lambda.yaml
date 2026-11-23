@@ -1,0 +1,42 @@
+name: showboat-lambda-local
+
+services:
+  lambda:
+    image: showboat-lambda-local
+    platform: linux/amd64
+    build:
+      context: ./shipshape/api
+      target: lambda-local
+    environment:
+      SHIPSHAPE_DEV: "true"
+      SHIPSHAPE_LOG_LEVEL: "${SHIPSHAPE_LOG_LEVEL:-info}"
+      SHIPSHAPE_BACKEND: "memory"
+      SHIPSHAPE_ADMIN_EMAILS: "lambda-local@example.com"
+    ports:
+      - "127.0.0.1:${SHIPSHAPE_LAMBDA_PORT:-19000}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=64m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [lambda-local]
+
+  smoke:
+    image: showboat-lambda-smoke
+    platform: linux/amd64
+    build:
+      context: ./shipshape/api
+      target: lambda-smoke
+    environment:
+      SHIPSHAPE_LAMBDA_INVOKE_URL: "http://lambda:8080/2015-03-31/functions/function/invocations"
+    depends_on:
+      lambda:
+        condition: service_started
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [lambda-local]
+
+networks:
+  lambda-local:
+    driver: bridge
