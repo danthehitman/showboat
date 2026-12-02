@@ -63,10 +63,8 @@
 
 ## Exceptions
 
-### Go composition and tooling
+### Go dependencies and tooling
 
-- (adopted) Providers expose application services to the composition root; HTTP delivery
-  receives core interfaces directly, not providers or concrete adapters.
 - (adopted) Existing Go dependencies: AWS SDK v2, `aws-lambda-go`,
   `aws-lambda-go-api-proxy`, and `httpsnoop`. New dependencies still need approval.
 - (adopted) `make test` runs race-enabled Go unit tests; formatting, vetting, and builds

@@ -1,4 +1,4 @@
-<!-- prize-agent: guides/architecture.md @ 8a5b24f -->
+<!-- prize-agent: guides/architecture.md @ 23757a2 -->
 # Architecture
 
 Clean architecture. Dependencies point inward: delivery → application → core. Infrastructure implements core interfaces.
@@ -12,10 +12,10 @@ Clean architecture. Dependencies point inward: delivery → application → core
 | delivery: `web` / `tui` / `cli` | `dto`, `error`, `middleware`, `router`, ... | application, core |
 
 ## Composition: service provider
-- A provider builds and exposes every dependency (repos, clients, services).
-- Providers live with the entry point, outside the layers (Go: `cmd/`; Python: top level beside `main`). They are the only code that knows every layer.
-- One provider per environment: `ProdServiceProvider`, `MockServiceProvider`, etc.
-- Delivery code receives a provider; it never constructs infrastructure itself.
+- A provider builds and wires repositories, clients, and services. It exposes only the dependencies the entry point needs.
+- Providers live with the entry point, outside the layers (Go: `cmd/`; Python: beside `main`). Only the composition root knows all the layers.
+- One provider per environment: `ProdServiceProvider`, `MockServiceProvider`, etc. The composition root selects it and assembles delivery.
+- The delivery assembly boundary may take a provider or receive the needed interfaces directly. Handlers receive only the dependencies they use. Delivery never constructs infrastructure.
 - Swapping environments = swapping providers. No DI framework.
 
 ## Notes
