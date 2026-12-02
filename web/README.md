@@ -57,8 +57,9 @@ previous session per email.
 containers with no published ports, resets only its own fixtures, verifies actual
 API-restart persistence, and cleans itself up on success/failure. It can run
 alongside development without resetting your development session/inbox.
-Memory mode remains an internal test option, not a second development workflow.
-The old separate UI/FT lifecycle Make targets were removed, not kept as aliases.
+Use `make up` for daily browser work. `make ft-up` and `make ft-down` are for
+manual inspection of the isolated [test stack](../shipshape/docs/functional-testing.md)
+only; `make functional-tests` refuses to reset that stack while it exists.
 
 ## Browser contract
 

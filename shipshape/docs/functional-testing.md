@@ -13,7 +13,9 @@ make up                # HTTPS UI + API + LocalStack development
 make logs              # Follow development logs
 make down              # Stop development
 make test              # JavaScript + race-enabled Go unit tests
-make functional-tests  # Isolated fixtures/restart tests; automatic cleanup
+make ft-up             # Start only the functional-test API and emulator; no tests
+make ft-down           # Remove the test stack and its fixtures
+make functional-tests  # Start clean, run isolated tests, and clean up
 ```
 
 Development (`showboat-dev`) publishes only loopback endpoints: UI
@@ -42,11 +44,22 @@ fixture sender `shipshape@example.com`. The API checks the table and sender
 identity before opening its listener. `/healthz` is process readiness, not a
 continuous dependency-health check.
 
-`functional-tests` builds the runner, **destroys the existing FT environment and
-volumes**, and starts clean state. It then runs the main HTTP suite, creates a
-private restart fixture, actually restarts the API, and verifies persisted
-sessions and a pending OTP. Recreating only the API would not reset DynamoDB
-rate-limit state, so full environment recreation is deliberate.
+`make ft-up` leaves the test stack running for manual inspection on its own
+network. For example, check the API from inside the stack:
+
+```sh
+docker compose -f compose.ft.yaml exec -T api wget -qO- http://127.0.0.1:8080/healthz
+```
+
+Use `make ft-down` when done; it removes the stack and discards its fixtures.
+Do not run test-stack lifecycle commands concurrently.
+
+`make functional-tests` refuses to run if the test project has any containers,
+including stopped ones. It neither builds nor cleans up in that case; use
+`make ft-down` to remove them when you are done. Otherwise it builds the runner,
+clears leftover fixtures, and starts the same stack from clean state. It runs
+HTTP tests, creates a private restart fixture, restarts the API, and verifies
+persisted sessions and a pending OTP.
 
 Tests use `-test.count=1`, bounded HTTP/polling timeouts, and separate fixture
 emails. An EXIT trap removes FT containers, network and fixture volume on success
@@ -109,8 +122,9 @@ https://docs.localstack.cloud/aws/getting-started/auth-token/
 
 - Dedicated `showboat-ft` project and bridge network. This is not an egress
   sandbox; containers can make external connections.
-- API and emulator ports publish only on `127.0.0.1`; the API explicitly binds
-  its container interface, while direct execution defaults to loopback.
+- FT publishes no host ports. The API binds its container interface for the
+  test runner, while direct execution defaults to loopback. Only development
+  publishes API and emulator ports, and only on `127.0.0.1`.
 - API and runner are non-root with read-only root filesystems, dropped
   capabilities, and no-new-privileges. Only the runner's fixture volume is writable.
 - LocalStack uses its vendor runtime defaults and a read-only ready-hook mount.
@@ -122,9 +136,9 @@ https://docs.localstack.cloud/aws/getting-started/auth-token/
   A real deployment needs managed secrets and a key rotation policy.
 - Functional tests retrieve OTPs only through the emulator's developer API, never
   by scraping API logs or via a credential backdoor endpoint. Separately, FT Compose
-  enables `SHIPSHAPE_DEV_LOG_OTP` so a human can copy codes from API logs while
-  using Postman; that log line is a convenience, not a test dependency. Both the
-  local inbox and these logs contain credentials: do not expose them or publish
+  enables `SHIPSHAPE_DEV_LOG_OTP` for manual inspection; that log line is a
+  convenience, not a test dependency. Both the local inbox and these logs
+  contain credentials: do not expose them or publish
   them as test artifacts.
 - FT auth-route IP limiting is explicitly 300 requests/minute so the suite can
   share one runner IP. Direct execution defaults to 30; neither disables limiting.
@@ -164,8 +178,8 @@ production throttling, or every DynamoDB failure mode.
 
 Use `make functional-tests` for the complete workflow, including restart phases.
 Do not point destructive tests at the running development environment. The
-isolated runner uses internal URLs and removes itself afterward. For specialist
-debugging, inspect the recipe rather than adding more everyday lifecycle targets.
+isolated runner uses internal URLs and removes itself afterward. Use `make ft-up`
+and `make ft-down` only to inspect the test environment, not for everyday development.
 
 The restart tests skip during the main suite; Make invokes them explicitly with
 `SHIPSHAPE_FT_PHASE=prepare` and `verify` around the restart. Both phases execute
@@ -185,6 +199,6 @@ service. See [local Lambda verification](lambda-local.md).
 
 `make functional-tests` cleans its project and volumes with an EXIT trap while
 preserving failure status. A killed process or daemon failure may still need
-manual cleanup of the showboat-ft project. Use dedicated workspaces/daemons or
+cleanup with `make ft-down`. Use dedicated workspaces/daemons or
 distinct project names for parallel jobs; no FT host ports are needed. Do not upload raw inbox contents, token fixtures, or
 credential-containing diagnostics.

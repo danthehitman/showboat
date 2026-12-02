@@ -44,6 +44,8 @@ make up                # Start HTTPS UI, API and LocalStack
 make down              # Stop development
 make logs              # Follow development logs
 make test              # JavaScript + race-enabled Go unit tests
+make ft-up             # Start the isolated test stack for manual inspection
+make ft-down           # Remove the test stack and its fixtures
 make functional-tests  # Isolated fixture reset/auth/restart suite; auto-cleanup
 make lambda-smoke      # Separate packaged Lambda runtime smoke; auto-cleanup
 ```

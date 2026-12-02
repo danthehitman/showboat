@@ -72,10 +72,8 @@
 - (adopted) `make test` runs race-enabled Go unit tests; formatting, vetting, and builds
   use direct Go commands.
 
-### Functional testing and logging
+### Local logging
 
-- (adopted) `make functional-tests` owns cleanup but resets the test project without
-  guarding a manual session. `make ft-up` and `make ft-down` are not implemented.
 - (adopted) OTP warnings are permitted only in memory mode and opt-in local AWS mode.
   Cloud mode rejects the opt-in. Automated tests never read codes from logs; use injected
   senders or the local SES inbox.

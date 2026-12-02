@@ -1,6 +1,8 @@
 .DEFAULT_GOAL := help
 
-COMPOSE := docker compose --project-name showboat-ft -f compose.ft.yaml
+FT_COMPOSE := docker compose --project-name showboat-ft -f compose.ft.yaml
+FT_START := $(FT_COMPOSE) up --build --detach --wait --wait-timeout 180 api
+FT_REMOVE := $(FT_COMPOSE) --profile tests down --volumes --remove-orphans
 DEV_COMPOSE := docker compose --project-name showboat-dev -f compose.ft.yaml -f compose.dev.yaml
 export LOCAL_UID := $(shell id -u)
 export LOCAL_GID := $(shell id -g)
@@ -13,7 +15,7 @@ TF_BOOT := shipshape/infra/terraform/bootstrap
 TF_APP := shipshape/infra/terraform/shipshape
 TF_SITE := shipshape/infra/terraform/showboat
 
-.PHONY: help up down logs test functional-tests lambda-build lambda-smoke lambda-down lambda-zip tf-check aws-bootstrap-plan aws-bootstrap-apply aws-preview aws-init aws-plan aws-apply aws-create-otp-key showboat-init showboat-import-plan
+.PHONY: help up down logs test ft-up ft-down functional-tests lambda-build lambda-smoke lambda-down lambda-zip tf-check aws-bootstrap-plan aws-bootstrap-apply aws-preview aws-init aws-plan aws-apply aws-create-otp-key showboat-init showboat-import-plan
 
 help:
 	@printf '%s\n' \
@@ -23,8 +25,12 @@ help:
 	  '  make logs            Follow development logs' \
 	  '  make test            Run JavaScript and Go unit tests' \
 	  '' \
+	  'Functional testing (separate from development):' \
+	  '  make ft-up           Start the isolated test stack for manual inspection' \
+	  '  make ft-down         Remove the test stack and its fixtures' \
+	  '  make functional-tests  Run isolated tests and clean up; requires test stack down' \
+	  '' \
 	  'Separate verification / deployment:' \
-	  'make functional-tests  Isolated SES/DynamoDB/restart tests; clean up afterward' \
 	  'make lambda-build      Build the local AL2023 Lambda/RIE image (linux/amd64)' \
 	  'make lambda-smoke      Test the packaged Lambda runtime; clean up afterward' \
 	  'make lambda-down       Remove only the local Lambda test environment' \
@@ -52,17 +58,28 @@ test:
 	node --test web/test/unit/*.test.js
 	cd shipshape/api && go test -race ./test/unit/...
 
+ft-up:
+	$(FT_START)
+
+ft-down:
+	$(FT_REMOVE)
+
 functional-tests:
 	@set -eu; \
-	  trap 'status=$$?; $(COMPOSE) --profile tests down --volumes --remove-orphans; exit $$status' EXIT; \
-	  $(COMPOSE) build functional-tests; \
-	  $(COMPOSE) --profile tests down --volumes --remove-orphans; \
-	  $(COMPOSE) up --build --detach --wait --wait-timeout 180 api; \
-	  $(COMPOSE) run --rm --no-deps functional-tests; \
-	  $(COMPOSE) run --rm --no-deps -e SHIPSHAPE_FT_PHASE=prepare functional-tests -test.run='^TestRestartPrepare$$'; \
-	  $(COMPOSE) restart api; \
-	  $(COMPOSE) up --detach --wait --wait-timeout 60 api; \
-	  $(COMPOSE) run --rm --no-deps -e SHIPSHAPE_FT_PHASE=verify functional-tests -test.run='^TestRestartVerify$$'
+	  containers=$$($(FT_COMPOSE) --profile tests ps --all --quiet); \
+	  if [ -n "$$containers" ]; then \
+	    printf '%s\n' 'The showboat-ft test stack already exists. Run make ft-down before make functional-tests.' >&2; \
+	    exit 1; \
+	  fi; \
+	  $(FT_COMPOSE) build functional-tests; \
+	  trap 'status=$$?; $(FT_REMOVE) || { [ "$$status" -ne 0 ] || status=1; }; exit "$$status"' EXIT; \
+	  $(FT_REMOVE); \
+	  $(FT_START); \
+	  $(FT_COMPOSE) run --rm --no-deps functional-tests; \
+	  $(FT_COMPOSE) run --rm --no-deps -e SHIPSHAPE_FT_PHASE=prepare functional-tests -test.run='^TestRestartPrepare$$'; \
+	  $(FT_COMPOSE) restart api; \
+	  $(FT_COMPOSE) up --detach --wait --wait-timeout 60 api; \
+	  $(FT_COMPOSE) run --rm --no-deps -e SHIPSHAPE_FT_PHASE=verify functional-tests -test.run='^TestRestartVerify$$'
 
 lambda-build:
 	$(LAMBDA_COMPOSE) build lambda
