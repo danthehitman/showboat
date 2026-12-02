@@ -32,9 +32,18 @@ The 30-day certificate is reused; if expired, stop and remove only the two
 3. Enter the code; Account displays your email and Log out.
 4. Refresh: still signed in. Log out and refresh: signed out.
 
-API: http://127.0.0.1:18080 for curl/Postman; the UI uses same-origin HTTPS
-through its local proxy. All published ports bind only to loopback. No real AWS
-credentials, mail or resources are used. Development OTP logs are off by default;
+Local ports are fixed, not dynamically assigned:
+
+| Host endpoint | Purpose | Container port |
+| --- | --- | --- |
+| `https://localhost:18443` | UI and same-origin browser API | 8443 |
+| `http://127.0.0.1:18080` | Direct API for curl/Postman | 8080 |
+| `http://127.0.0.1:4566` | LocalStack services/inbox | 4566 |
+
+All published ports bind only to loopback. A conflict fails startup rather than
+choosing a fallback port. Changing the browser port also requires changing its
+configured Origin; use localhost consistently for cookie scope. Functional tests
+publish no ports. No real AWS credentials, mail or resources are used. Development OTP logs are off by default;
 the SES inbox is the source for codes.
 
 The `showboat-dev` Compose project uses local-aws adapters, stable fixture HMAC

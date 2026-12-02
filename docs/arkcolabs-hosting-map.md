@@ -80,12 +80,11 @@ Simple-api has `ANY /` and `ANY /{proxy+}` Lambda proxy routes; application
 security is separate from gateway authorization (reported NONE).
 
 The CloudFront distribution has a `Name=arkcolabs` tag; the static bucket has no
-tag set. **Neither is managed by the current Showboat Terraform roots.** Tags
-and API configuration do not prove whether another repository/stack owns them.
-Locate their existing deployment/state configuration before choosing ownership.
-The user subsequently chose reuse and Terraform ownership. An
-[import-only adoption plan](showboat-hosting-adoption.md) is now prepared in a
-separate Showboat root, not applied. Do not import or edit without explicit review.
+tag set. Both, the OAC and bucket controls are managed by the separate Showboat
+Terraform root. The operator confirmed eight imports with no infrastructure
+changes and a subsequent no-change plan. See [hosting ownership](showboat-hosting-adoption.md).
+Further modifications require explicit plan review; do not run the old site's
+deployment against this bucket while replacing it.
 
 ## What migration would involve
 

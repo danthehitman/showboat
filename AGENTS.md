@@ -3,6 +3,8 @@
 These conventions apply throughout this repository. Component-level `AGENTS.md`
 files may add language-specific guidance. Do not silently replace these patterns
 with a different architecture; discuss proposed deviations with the user first.
+Session continuation: [handoff](docs/agent/handoff.md). Product and operational
+docs retain their existing layout; no prize-agent adoption has been performed.
 
 ## Project boundaries
 

@@ -11,8 +11,9 @@ workflow. See the [UI and Shipshape design](docs/showboat-ui-and-shipshape.md) f
 agreed scope and decisions to resolve before implementation. The
 [browser session and hosting direction](docs/browser-sessions-and-hosting.md)
 covers refresh-persistent sign-in, public development and future site migration.
-See [hosting adoption](docs/showboat-hosting-adoption.md) for the prepared
-import-only plan to manage the existing public hosting with Terraform.
+Existing public hosting is Terraform-managed with a verified no-change baseline;
+see [hosting ownership](docs/showboat-hosting-adoption.md). The old public site
+remains until a separately reviewed replacement deployment.
 
 ## Shipshape
 

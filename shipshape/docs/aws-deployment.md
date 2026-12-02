@@ -56,9 +56,9 @@ budget, and a tag-based Resource Group. Counts are Terraform objects, not runnin
 servers or separate fixed monthly fees.
 
 The API root references existing shared resources without adopting them. The
-separate Showboat root now prepares explicit adoption of public static hosting;
-see [hosting adoption](../../docs/showboat-hosting-adoption.md). It has not been
-applied, and is not part of the API's 16-resource state.
+separate Showboat root manages eight imported public-hosting resources with a
+verified no-change baseline; see [hosting ownership](../../docs/showboat-hosting-adoption.md).
+These are separate from the API's 16-resource state; the old public site remains.
 The HMAC parameter is deliberately
 not a Terraform resource or data source, so its value never enters state/plans.
 

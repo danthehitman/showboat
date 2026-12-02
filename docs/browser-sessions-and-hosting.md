@@ -103,11 +103,11 @@ Before choosing hosting or switching traffic:
    to a subdomain. A move may involve certificates, hostname/path routing,
    API URLs, cookies/CORS and redirects—not merely a DNS edit.
 
-Read-only discovery succeeded after restoring the correct SSO identity. See the
-[verified hosting map](arkcolabs-hosting-map.md) for current DNS, CloudFront/S3,
-API domains, forwarding/cache settings and migration choices. No AWS resources
-were changed; existing infrastructure ownership still requires review before
-choosing a migration.
+See the [hosting map](arkcolabs-hosting-map.md) for DNS, CloudFront/S3, API domains
+and forwarding/cache settings. The existing hosting is now managed in a separate
+Showboat Terraform state with no infrastructure changes and a verified no-change
+baseline. Reuse is chosen; actual routing/asset changes still require a separate
+reviewed plan. See [hosting ownership](showboat-hosting-adoption.md).
 
 ## Implemented local contract
 

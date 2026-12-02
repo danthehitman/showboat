@@ -13,7 +13,7 @@ not grant permission to apply without separate approval.
 | Classification | Resources | Ownership decision |
 | --- | --- | --- |
 | Existing project | simple-api Lambda, HTTP API, DynamoDB tables, log group, supporting role | Leave under existing management; do not import/modify |
-| Showboat hosting adoption prepared | `arkcolabs.com` static bucket/controls, OAC `E245K5EB32RQ86`, CloudFront `E29RTBON404Z16` | User chose reuse; separate import-only plan prepared, not yet applied; see [adoption](../../docs/showboat-hosting-adoption.md) |
+| Showboat-managed hosting | `arkcolabs.com` static bucket/controls, OAC `E245K5EB32RQ86`, CloudFront `E29RTBON404Z16` | Eight imports completed without infrastructure changes; follow-up plan had no changes; see [ownership](../../docs/showboat-hosting-adoption.md) |
 | Other existing websites | Other S3 buckets and distributions | Leave alone; separate review if cleanup is wanted |
 | Shared | arkcolabs.com, arkco.design, arkcodesign.com Route 53 zones | Reuse by reference, not Terraform ownership transfer |
 | Shared | Existing issued arkcolabs.com/wildcard certificates | Reference an eligible regional certificate |
