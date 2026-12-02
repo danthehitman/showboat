@@ -1,5 +1,7 @@
 .DEFAULT_GOAL := help
 
+BIOME_VERSION := 2.6.9
+
 FT_COMPOSE := docker compose --project-name showboat-ft -f compose.ft.yaml
 FT_START := $(FT_COMPOSE) up --build --detach --wait --wait-timeout 180 api
 FT_REMOVE := $(FT_COMPOSE) --profile tests down --volumes --remove-orphans
@@ -15,7 +17,7 @@ TF_BOOT := shipshape/infra/terraform/bootstrap
 TF_APP := shipshape/infra/terraform/shipshape
 TF_SITE := shipshape/infra/terraform/showboat
 
-.PHONY: help up down logs format unit-tests check ft-up ft-down functional-tests lambda-build lambda-smoke lambda-down lambda-zip tf-check aws-bootstrap-plan aws-bootstrap-apply aws-preview aws-init aws-plan aws-apply aws-create-otp-key showboat-init showboat-import-plan
+.PHONY: help up down logs require-biome format unit-tests check ft-up ft-down functional-tests lambda-build lambda-smoke lambda-down lambda-zip tf-check aws-bootstrap-plan aws-bootstrap-apply aws-preview aws-init aws-plan aws-apply aws-create-otp-key showboat-init showboat-import-plan
 
 help:
 	@printf '%s\n' \
@@ -23,9 +25,9 @@ help:
 	  '  make up              Start HTTPS UI, API and LocalStack together' \
 	  '  make down            Stop the development environment' \
 	  '  make logs            Follow development logs' \
-	  '  make format          Format Go sources' \
+	  '  make format          Format Go and web sources (Biome $(BIOME_VERSION))' \
 	  '  make unit-tests      Run JavaScript and race-enabled Go unit tests' \
-	  '  make check           Check Go formatting, run unit tests, vet and build Go' \
+	  '  make check           Verify formatting, lint web, run unit tests, vet/build Go' \
 	  '' \
 	  'Functional testing (separate from development):' \
 	  '  make ft-up           Start the isolated test stack for manual inspection' \
@@ -56,20 +58,28 @@ down:
 logs:
 	$(DEV_COMPOSE) logs --follow ui api localstack
 
-format:
+require-biome:
+	@if ! version=$$(biome --version 2>/dev/null) || [ "$$version" != 'Version: $(BIOME_VERSION)' ]; then \
+	  printf 'Install standalone Biome $(BIOME_VERSION) on PATH (see web/README.md). Found: %s\n' "$${version:-not installed}" >&2; \
+	  exit 1; \
+	fi
+
+format: require-biome
 	cd shipshape/api && gofmt -w .
+	biome format --write web
 
 unit-tests:
 	node --test web/test/unit/*.test.js
 	cd shipshape/api && go test -race ./test/unit/...
 
-check:
+check: require-biome
 	@set -eu; cd shipshape/api; \
 	  unformatted=$$(gofmt -l .); \
 	  if [ -n "$$unformatted" ]; then \
 	    printf 'Run make format. Unformatted Go files in shipshape/api:\n%s\n' "$$unformatted" >&2; \
 	    exit 1; \
 	  fi
+	biome check --error-on-warnings web
 	$(MAKE) unit-tests
 	cd shipshape/api && go vet ./...
 	cd shipshape/api && go build ./...

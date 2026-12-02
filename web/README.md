@@ -93,7 +93,16 @@ it forwards only to the Compose API, serves only `web/`, and has no AWS clients.
 
 ## Verification
 
-`make unit-tests` covers JS request/state behavior and Go transport/security behavior.
+For `make format` and `make check`, put the standalone `biome` binary on `PATH`.
+Download the asset for your OS and CPU from the [Biome release matching
+`BIOME_VERSION` in the Makefile](https://github.com/biomejs/biome/releases), then
+rename it `biome` and make it executable. Make checks the version and never
+downloads it. No Docker or npm install is needed.
+`make format` formats Go and the JS, CSS, and JSON files in `web/`. `make check`
+verifies formatting, runs Biome's recommended lints, and runs the unit tests,
+`go vet`, and `go build`, without editing source files.
+
+`make unit-tests` covers JS request/state behavior and Go transport/security behavior without Biome.
 `make functional-tests` covers SES/DynamoDB, isolation, logout and restart behavior;
 `make lambda-smoke` separately covers Lambda packaging. Tests are outside production
 files. A one-off real Firefox HTTPS check also passed full OTP/refresh/logout,

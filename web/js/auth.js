@@ -50,7 +50,8 @@ export function initAuth({ root = document, request = browserRequest } = {}) {
   }
 
   function signedIn(identity) {
-    if (typeof identity?.email !== "string") throw new Error("Invalid identity response");
+    if (typeof identity?.email !== "string")
+      throw new Error("Invalid identity response");
     clearPrivateState();
     signIn.hidden = true;
     menu.hidden = false;
@@ -60,7 +61,11 @@ export function initAuth({ root = document, request = browserRequest } = {}) {
     if (dialog.open) {
       // panel.js returns focus to its trigger on close; that trigger is now
       // hidden, so focus the account control after the panel's close listener.
-      dialog.addEventListener("close", () => menu.querySelector("summary").focus(), { once: true });
+      dialog.addEventListener(
+        "close",
+        () => menu.querySelector("summary").focus(),
+        { once: true },
+      );
       dialog.close();
     }
   }
@@ -81,7 +86,9 @@ export function initAuth({ root = document, request = browserRequest } = {}) {
         signedOut();
       } else {
         status.textContent = "Sign-in unavailable. Please retry.";
-        if (dialog.open) feedback.textContent = "Could not check your session. Close this panel and choose Retry, or refresh.";
+        if (dialog.open)
+          feedback.textContent =
+            "Could not check your session. Close this panel and choose Retry, or refresh.";
         retry.hidden = false;
       }
     } finally {
@@ -95,13 +102,17 @@ export function initAuth({ root = document, request = browserRequest } = {}) {
     setBusy(true);
     feedback.textContent = "Requesting a code…";
     try {
-      await request("otp", { method: "POST", body: { email: email.value.trim() } });
+      await request("otp", {
+        method: "POST",
+        body: { email: email.value.trim() },
+      });
       step("otp");
       get("otp-email").textContent = email.value.trim();
     } catch (error) {
-      feedback.textContent = error instanceof APIError && error.status === 429
-        ? "Too many requests. Please wait before trying again."
-        : "Could not request a code. Please try again.";
+      feedback.textContent =
+        error instanceof APIError && error.status === 429
+          ? "Too many requests. Please wait before trying again."
+          : "Could not request a code. Please try again.";
     } finally {
       setBusy(false);
       // A disabled field cannot be focused until its fieldset is enabled.
@@ -122,14 +133,18 @@ export function initAuth({ root = document, request = browserRequest } = {}) {
     setBusy(true);
     feedback.textContent = "Signing in…";
     try {
-      await request("session", { method: "POST", body: { email: email.value.trim(), otp: otp.value } });
+      await request("session", {
+        method: "POST",
+        body: { email: email.value.trim(), otp: otp.value },
+      });
       otp.value = "";
       // The HttpOnly cookie was set by the response, not read by this code.
       await checkSession();
     } catch (error) {
-      feedback.textContent = error instanceof APIError && error.status === 401
-        ? "That code is invalid or expired. Try again or request a new one."
-        : "Sign-in could not be confirmed. Retry, or refresh to check your session.";
+      feedback.textContent =
+        error instanceof APIError && error.status === 401
+          ? "That code is invalid or expired. Try again or request a new one."
+          : "Sign-in could not be confirmed. Retry, or refresh to check your session.";
     } finally {
       setBusy(false);
     }
@@ -147,13 +162,16 @@ export function initAuth({ root = document, request = browserRequest } = {}) {
         signedOut();
         signIn.focus();
       } else {
-        status.textContent = "Logout failed. Your session may still be active; try again.";
+        status.textContent =
+          "Logout failed. Your session may still be active; try again.";
       }
     } finally {
       setBusy(false);
     }
   });
 
-  retry.addEventListener("click", () => { if (!busy) void checkSession(); });
+  retry.addEventListener("click", () => {
+    if (!busy) void checkSession();
+  });
   return checkSession();
 }

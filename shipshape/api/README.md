@@ -168,15 +168,16 @@ secret suitable for deployment.
 
 ```sh
 # Repository root:
-make format              # Apply Go formatting
+make format              # Format Go and web sources
 make unit-tests          # JavaScript + race-enabled Go unit tests
-make check               # Verify Go formatting, run unit tests, vet and build Go
+make check               # Verify formatting, lint web, run unit tests, vet/build Go
 make functional-tests    # Automatic isolated cleanup
 
 # Optional coverage, from shipshape/api:
 go test -race -coverpkg=./internal/... -coverprofile=coverage.out ./test/unit/...
 ```
 
+Formatting and checks use [standalone Biome](../../web/README.md#verification) for web files.
 All tests are under `test/unit/` or `test/functional/`, never beside production
 code. Ordinary `go test ./...` excludes external tests via the functional tag.
 

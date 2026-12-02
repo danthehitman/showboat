@@ -12,5 +12,6 @@ if (typeof dialog.showModal === "function") {
   });
   void initAuth();
 } else {
-  document.querySelector("#session-status").textContent = "Sign-in requires a browser with dialog support.";
+  document.querySelector("#session-status").textContent =
+    "Sign-in requires a browser with dialog support.";
 }

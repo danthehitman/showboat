@@ -11,7 +11,11 @@ export async function browserRequest(path, { method = "GET", body } = {}) {
   if (method !== "GET") headers["X-Showboat-Request"] = "1";
   if (body !== undefined) headers["Content-Type"] = "application/json";
   const response = await fetch(`/api/browser/${path}`, {
-    method, headers, credentials: "same-origin", cache: "no-store", redirect: "error",
+    method,
+    headers,
+    credentials: "same-origin",
+    cache: "no-store",
+    redirect: "error",
     signal: AbortSignal.timeout(15000),
     body: body === undefined ? undefined : JSON.stringify(body),
   });

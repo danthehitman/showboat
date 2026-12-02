@@ -30,7 +30,9 @@ function fixture() {
   bindPanel({ trigger, dialog, heading, closeButton });
 
   return {
-    trigger, dialog, closeButton,
+    trigger,
+    dialog,
+    closeButton,
     counts: () => ({ modalCalls, headingFocus, triggerFocus }),
   };
 }
@@ -41,14 +43,22 @@ test("binding reveals the trigger without opening the panel", () => {
   const f = fixture();
   assert.equal(f.trigger.hidden, false);
   assert.equal(f.dialog.open, false);
-  assert.deepEqual(f.counts(), { modalCalls: 0, headingFocus: 0, triggerFocus: 0 });
+  assert.deepEqual(f.counts(), {
+    modalCalls: 0,
+    headingFocus: 0,
+    triggerFocus: 0,
+  });
 });
 
 test("opening uses a modal and moves focus to its heading", () => {
   const f = fixture();
   click(f.trigger);
   assert.equal(f.dialog.open, true);
-  assert.deepEqual(f.counts(), { modalCalls: 1, headingFocus: 1, triggerFocus: 0 });
+  assert.deepEqual(f.counts(), {
+    modalCalls: 1,
+    headingFocus: 1,
+    triggerFocus: 0,
+  });
   click(f.trigger);
   assert.equal(f.counts().modalCalls, 1);
 });
@@ -63,7 +73,11 @@ test("closing returns focus; reopening does not reset feature content", () => {
   assert.equal(f.counts().triggerFocus, 1);
   click(f.trigger);
   assert.equal(f.dialog.featureContent, draft);
-  assert.deepEqual(f.counts(), { modalCalls: 2, headingFocus: 2, triggerFocus: 1 });
+  assert.deepEqual(f.counts(), {
+    modalCalls: 2,
+    headingFocus: 2,
+    triggerFocus: 1,
+  });
 });
 
 test("native close events also return focus, such as Escape dismissal", () => {

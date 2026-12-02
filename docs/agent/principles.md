@@ -40,8 +40,8 @@
   request IDs and trusted route patterns; omit raw URLs, request values, personal data,
   and raw dependency errors. See [HTTP observability](../../shipshape/docs/http-observability.md).
 - Follow [Shipshape's architecture conventions](../../shipshape/docs/architecture.md#current-dependency-direction)
-  for HTTP handlers, composition, and store semantics. Use `make format` to format Go
-  and `make check` to verify formatting, unit tests, vetting, and builds.
+  for HTTP handlers, composition, and store semantics. Use `make format` for Go and web
+  formatting, and `make check` for formatting, web lints, unit tests, and Go vet/build.
 
 ### AWS and hosting
 
@@ -79,7 +79,11 @@
 
 ### Web and existing hosting
 
-- (adopted) Light-only stylesheet and no Biome or Playwright harness. Local HTTPS
-  uses the fixed Go preview proxy rather than nginx.
+- Showboat uses deliberately designed palettes, not automatic light/dark variants.
+  Maintain accessible contrast and visible focus in the chosen design.
+- Approved dev tool: pinned standalone Biome on `PATH`, not the container image,
+  so `make check` stays Docker-free. No browser runtime dependency.
+- (adopted) No Playwright harness. Local HTTPS uses the fixed Go preview proxy
+  rather than nginx.
 - (adopted) Existing CloudFront cache, forwarding, and global error fallback settings
   remain unchanged until a separately reviewed cutover; they are not the Showboat design.

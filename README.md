@@ -43,16 +43,17 @@ Requires Docker Compose and Make. Run from this directory:
 make up                # Start HTTPS UI, API and LocalStack
 make down              # Stop development
 make logs              # Follow development logs
-make format            # Format Go sources
+make format            # Format Go and web sources
 make unit-tests        # JavaScript + race-enabled Go unit tests
-make check             # Verify formatting, run unit tests, vet and build Go
+make check             # Verify formatting, lint web, run unit tests, vet/build Go
 make ft-up             # Start the isolated test stack for manual inspection
 make ft-down           # Remove the test stack and its fixtures
 make functional-tests  # Isolated fixture reset/auth/restart suite; auto-cleanup
 make lambda-smoke      # Separate packaged Lambda runtime smoke; auto-cleanup
 ```
 
-The first build downloads Go, Alpine, and a pinned LocalStack image. Functional
+`make format` and `make check` require [standalone Biome](web/README.md#verification).
+The first container build downloads Go, Alpine, and a pinned LocalStack image. Functional
 tests exercise SES email capture, DynamoDB state, concurrent OTP handling, and
 session/pending-code persistence across API restarts. All AWS calls use explicit
 local endpoints and fake credentials. The AWS development application and OTP

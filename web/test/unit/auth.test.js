@@ -11,12 +11,18 @@ class Element extends EventTarget {
   textContent = "";
   children = new Map();
   querySelector(selector) {
-    if (!this.children.has(selector)) this.children.set(selector, new Element());
+    if (!this.children.has(selector))
+      this.children.set(selector, new Element());
     return this.children.get(selector);
   }
-  focus() { this.focused = true; }
+  focus() {
+    this.focused = true;
+  }
   setAttribute() {}
-  close() { this.open = false; this.dispatchEvent(new Event("close")); }
+  close() {
+    this.open = false;
+    this.dispatchEvent(new Event("close"));
+  }
 }
 
 function fixture(request) {
@@ -37,7 +43,12 @@ async function event(element, name) {
 
 test("refresh restores identity without exposing sign-in while checking", async () => {
   let resolve;
-  const f = fixture(() => new Promise((r) => { resolve = r; }));
+  const f = fixture(
+    () =>
+      new Promise((r) => {
+        resolve = r;
+      }),
+  );
   assert.equal(f.get("sign-in").hidden, true);
   assert.equal(f.get("account-menu").hidden, true);
   resolve({ email: "dan@example.com" });
@@ -48,11 +59,15 @@ test("refresh restores identity without exposing sign-in while checking", async 
 });
 
 test("only 401 means signed out; failed checks offer retry", async () => {
-  const f = fixture(async () => { throw new APIError(503); });
+  const f = fixture(async () => {
+    throw new APIError(503);
+  });
   await f.ready;
   assert.equal(f.get("sign-in").hidden, true);
   assert.equal(f.get("session-retry").hidden, false);
-  const signedOut = fixture(async () => { throw new APIError(401); });
+  const signedOut = fixture(async () => {
+    throw new APIError(401);
+  });
   await signedOut.ready;
   assert.equal(signedOut.get("sign-in").hidden, false);
   assert.equal(signedOut.get("session-retry").hidden, true);
@@ -87,9 +102,10 @@ test("email, OTP, sign-in and logout transition state and clear private fields",
   assert.equal(f.get("sign-in").hidden, false);
   assert.equal(f.get("account-menu").hidden, true);
   assert.equal(f.get("account-email").textContent, "");
-  assert.deepEqual(calls.map(([path, opts]) => `${opts?.method ?? "GET"} ${path}`), [
-    "GET me", "POST otp", "POST session", "GET me", "DELETE session",
-  ]);
+  assert.deepEqual(
+    calls.map(([path, opts]) => `${opts?.method ?? "GET"} ${path}`),
+    ["GET me", "POST otp", "POST session", "GET me", "DELETE session"],
+  );
 });
 
 test("logout failure retains account and warns that the session may remain active", async () => {
