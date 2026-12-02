@@ -79,8 +79,7 @@
 
 ### Web and existing hosting
 
-- (adopted) Small native panel UI and light-only stylesheet instead of the standard SPA
-  structure and theme split. No Biome or Playwright harness. Local HTTPS uses the fixed
-  Go preview proxy rather than nginx.
+- (adopted) Light-only stylesheet and no Biome or Playwright harness. Local HTTPS
+  uses the fixed Go preview proxy rather than nginx.
 - (adopted) Existing CloudFront cache, forwarding, and global error fallback settings
   remain unchanged until a separately reviewed cutover; they are not the Showboat design.

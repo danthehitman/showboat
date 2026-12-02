@@ -14,9 +14,12 @@ features are out of scope for this phase. Shipshape stays in the repo for now.
 
 ## Phases
 
-1. **Compose Dan's first portfolio edition locally.** Pick a real work and spread
-   as the first slice. Build its view and settle the first public links and JSON
-   repository contract. Rendering strategy follows the needs of that slice.
+1. **Compose Dan's first portfolio edition locally.** Pick one real work and spread.
+   Try a Go route at `/editions/{slug}`: resolve the published edition through the
+   application service backed by the JSON repository, then render its configured
+   layouts and views with shared `html/template` templates. Unknown or unpublished
+   slugs return a real 404. Public reading does not require JavaScript or a separate
+   HTML file per edition.
 2. **Make both portfolios publishable.** Compose a second edition independently
    and prove that one work can appear in both without copying it. Prepare a separate
    public release and cutover review. End of January 2027 is the best-effort target
