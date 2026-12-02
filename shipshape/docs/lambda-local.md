@@ -8,7 +8,7 @@ our full HTTP/SES/DynamoDB functional suite.
 From the repository root, with Docker Compose and Make:
 
 ```sh
-make test          # JS + Go tests, including Lambda event/HTTP adapter tests
+make unit-tests    # JS + Go tests, including Lambda event/HTTP adapter tests
 make lambda-build  # Build local Lambda image only
 make lambda-smoke  # Build, invoke packaged runtime, clean up on success/failure
 make lambda-down   # Remove only the local Lambda containers/network

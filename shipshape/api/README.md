@@ -168,13 +168,12 @@ secret suitable for deployment.
 
 ```sh
 # Repository root:
-make test
+make format              # Apply Go formatting
+make unit-tests          # JavaScript + race-enabled Go unit tests
+make check               # Verify Go formatting, run unit tests, vet and build Go
 make functional-tests    # Automatic isolated cleanup
 
-# From shipshape/api:
-go test -race ./...
-go vet ./...
-go build ./...
+# Optional coverage, from shipshape/api:
 go test -race -coverpkg=./internal/... -coverprofile=coverage.out ./test/unit/...
 ```
 

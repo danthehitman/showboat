@@ -32,7 +32,7 @@ review and approval for each plan. Do not recreate the state bucket or OTP key.
 2. Run local checks:
 
    ```sh
-   make test
+   make unit-tests
    make tf-check
    make lambda-smoke
    ```

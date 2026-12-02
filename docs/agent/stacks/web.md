@@ -1,4 +1,4 @@
-<!-- prize-agent: stacks/web.md @ 8a5b24f -->
+<!-- prize-agent: stacks/web.md @ 1237915 -->
 # Web (vanilla)
 
 Static SPA in plain HTML/CSS/JS ES modules, no framework, no build step. Talks only to same-origin JSON APIs. Applies `guides/architecture.md` and `guides/testing.md`. Server-rendered pages are a project Exception.
@@ -79,7 +79,7 @@ Same rules on any static host: nginx (unprivileged, non-root, read-only rootfs) 
 - JSDoc on exports and component factories; `// @ts-check` in modules (editor only, no `tsc` gate).
 - Unit: `node --test` for DOM-free modules (lib, stores, routing, API clients with a fake `fetch`). Node is a dev tool only; no npm dependencies.
 - Functional: Playwright via its pinned container image against the compose stack; a few critical flows plus no CSP/Trusted Types violations.
-- Make: `lint format test functional-tests ft-up ft-down check vendor-verify`. See the [testing guide](../testing.md) for the functional-test lifecycle.
+- Make: `lint format unit-tests functional-tests ft-up ft-down check vendor-verify`. `check` verifies formatting and runs lint and unit tests. See the [testing guide](../testing.md) for the functional-test lifecycle.
 
 ## Approved dependencies
 None at runtime. Dev, via pinned containers: Biome, Playwright. Node (dev tool, `node --test`).

@@ -40,8 +40,8 @@
   request IDs and trusted route patterns; omit raw URLs, request values, personal data,
   and raw dependency errors. See [HTTP observability](../../shipshape/docs/http-observability.md).
 - Follow [Shipshape's architecture conventions](../../shipshape/docs/architecture.md#current-dependency-direction)
-  for HTTP handlers, composition, and store semantics. Format changed Go files with
-  `gofmt -w`; run `go test -race ./...`, `go vet ./...`, and `go build ./...` in `shipshape/api/`.
+  for HTTP handlers, composition, and store semantics. Use `make format` to format Go
+  and `make check` to verify formatting, unit tests, vetting, and builds.
 
 ### AWS and hosting
 
@@ -63,12 +63,10 @@
 
 ## Exceptions
 
-### Go dependencies and tooling
+### Go dependencies
 
 - (adopted) Existing Go dependencies: AWS SDK v2, `aws-lambda-go`,
   `aws-lambda-go-api-proxy`, and `httpsnoop`. New dependencies still need approval.
-- (adopted) `make test` runs race-enabled Go unit tests; formatting, vetting, and builds
-  use direct Go commands.
 
 ### Local logging
 

@@ -43,7 +43,9 @@ Requires Docker Compose and Make. Run from this directory:
 make up                # Start HTTPS UI, API and LocalStack
 make down              # Stop development
 make logs              # Follow development logs
-make test              # JavaScript + race-enabled Go unit tests
+make format            # Format Go sources
+make unit-tests        # JavaScript + race-enabled Go unit tests
+make check             # Verify formatting, run unit tests, vet and build Go
 make ft-up             # Start the isolated test stack for manual inspection
 make ft-down           # Remove the test stack and its fixtures
 make functional-tests  # Isolated fixture reset/auth/restart suite; auto-cleanup

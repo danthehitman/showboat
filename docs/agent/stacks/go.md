@@ -1,4 +1,4 @@
-<!-- prize-agent: stacks/go.md @ 8a5b24f -->
+<!-- prize-agent: stacks/go.md @ 1237915 -->
 # Go
 
 Applies the [architecture](../architecture.md) and [testing](../testing.md) guides to Go.
@@ -18,4 +18,4 @@ Applies the [architecture](../architecture.md) and [testing](../testing.md) guid
 ## Verification
 
 - Use `testing` with external test packages under `test/unit/` and `test/functional/`, never beside production code. Mirror the relevant production packages for unit tests and exercise public contracts with injected fakes. Keep tests that require a running environment out of the default unit run.
-- Expose `gofmt`, `go vet`, `go test -race`, and `go build` through Make. Use `make test` for unit tests and the shared functional-test lifecycle for services that need it.
+- Use `make format` to apply `gofmt` and `make unit-tests` to run Go unit tests with `go test -race`. `make check` verifies formatting, runs unit tests, then runs `go vet ./...` and `go build ./...`. Use the shared functional-test lifecycle separately.

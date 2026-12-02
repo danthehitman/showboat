@@ -11,11 +11,11 @@ From the repository root:
 ```sh
 make up       # HTTPS UI + API + LocalStack, detached and health-checked
 make logs     # Follow development logs
-make test     # JavaScript + race-enabled Go unit tests
+make unit-tests  # JavaScript + race-enabled Go unit tests
 make down     # Stop the development environment
 ```
 
-Startup requires Docker Compose, Make and OpenSSL. `make test` additionally uses
+Startup requires Docker Compose, Make and OpenSSL. `make unit-tests` additionally uses
 Node 22+ and Go 1.26+; no npm install is needed. The browser environment does not
 require host Go: Compose builds the API/proxy. Frontend files are read-only bind
 mounted; edit and refresh. Rerun `make up` after Go changes to rebuild the API.
@@ -93,7 +93,7 @@ it forwards only to the Compose API, serves only `web/`, and has no AWS clients.
 
 ## Verification
 
-`make test` covers JS request/state behavior and Go transport/security behavior.
+`make unit-tests` covers JS request/state behavior and Go transport/security behavior.
 `make functional-tests` covers SES/DynamoDB, isolation, logout and restart behavior;
 `make lambda-smoke` separately covers Lambda packaging. Tests are outside production
 files. A one-off real Firefox HTTPS check also passed full OTP/refresh/logout,

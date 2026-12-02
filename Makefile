@@ -15,7 +15,7 @@ TF_BOOT := shipshape/infra/terraform/bootstrap
 TF_APP := shipshape/infra/terraform/shipshape
 TF_SITE := shipshape/infra/terraform/showboat
 
-.PHONY: help up down logs test ft-up ft-down functional-tests lambda-build lambda-smoke lambda-down lambda-zip tf-check aws-bootstrap-plan aws-bootstrap-apply aws-preview aws-init aws-plan aws-apply aws-create-otp-key showboat-init showboat-import-plan
+.PHONY: help up down logs format unit-tests check ft-up ft-down functional-tests lambda-build lambda-smoke lambda-down lambda-zip tf-check aws-bootstrap-plan aws-bootstrap-apply aws-preview aws-init aws-plan aws-apply aws-create-otp-key showboat-init showboat-import-plan
 
 help:
 	@printf '%s\n' \
@@ -23,7 +23,9 @@ help:
 	  '  make up              Start HTTPS UI, API and LocalStack together' \
 	  '  make down            Stop the development environment' \
 	  '  make logs            Follow development logs' \
-	  '  make test            Run JavaScript and Go unit tests' \
+	  '  make format          Format Go sources' \
+	  '  make unit-tests      Run JavaScript and race-enabled Go unit tests' \
+	  '  make check           Check Go formatting, run unit tests, vet and build Go' \
 	  '' \
 	  'Functional testing (separate from development):' \
 	  '  make ft-up           Start the isolated test stack for manual inspection' \
@@ -54,9 +56,23 @@ down:
 logs:
 	$(DEV_COMPOSE) logs --follow ui api localstack
 
-test:
+format:
+	cd shipshape/api && gofmt -w .
+
+unit-tests:
 	node --test web/test/unit/*.test.js
 	cd shipshape/api && go test -race ./test/unit/...
+
+check:
+	@set -eu; cd shipshape/api; \
+	  unformatted=$$(gofmt -l .); \
+	  if [ -n "$$unformatted" ]; then \
+	    printf 'Run make format. Unformatted Go files in shipshape/api:\n%s\n' "$$unformatted" >&2; \
+	    exit 1; \
+	  fi
+	$(MAKE) unit-tests
+	cd shipshape/api && go vet ./...
+	cd shipshape/api && go build ./...
 
 ft-up:
 	$(FT_START)

@@ -12,7 +12,7 @@ From the repository root:
 make up                # HTTPS UI + API + LocalStack development
 make logs              # Follow development logs
 make down              # Stop development
-make test              # JavaScript + race-enabled Go unit tests
+make unit-tests        # JavaScript + race-enabled Go unit tests
 make ft-up             # Start only the functional-test API and emulator; no tests
 make ft-down           # Remove the test stack and its fixtures
 make functional-tests  # Start clean, run isolated tests, and clean up
@@ -189,7 +189,7 @@ AWS environments. Repeated direct runs can exhaust persistent fixture budgets.
 
 ## Separate Lambda boundary checks
 
-`make test` also exercises representative Lambda payload-v2 events.
+`make unit-tests` also exercises representative Lambda payload-v2 events.
 `make lambda-smoke` independently checks the packaged bootstrap through AWS's
 AL2023 Runtime Interface Emulator, in memory mode. It does not replace or extend
 this full HTTP/SES/DynamoDB suite, require SAM, or enable LocalStack's Lambda

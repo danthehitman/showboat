@@ -7,13 +7,14 @@ Shipshape feature development is paused.
 
 Stack: Go, vanilla HTML/CSS/JavaScript, Docker Compose, AWS/Terraform.
 
-- `make help` and `make test` — verified in the adoption survey.
+- `make help` lists targets. `make format` formats Go; `make unit-tests` runs JS
+  and Go unit tests. `make check` verifies Go formatting, runs the unit tests,
+  and vets and builds Go without Docker.
 - `make up`, `make logs`, `make down` — local HTTPS development; see the [UI guide](web/README.md).
 - `make functional-tests` — clean isolated suite; `make ft-up` and `make ft-down` support
   manual inspection. See the [FT workflow](shipshape/docs/functional-testing.md).
 - `make lambda-smoke` — not run in the survey.
 - `make tf-check` — equivalent offline format, validation, and mock-provider tests passed for all three roots.
-- In `shipshape/api/`, `go vet ./...` and `go build ./...` passed.
 
 Read [principles](docs/agent/principles.md) for project rules and before changing
 auth or infrastructure. See the [plan](docs/agent/plan.md),
