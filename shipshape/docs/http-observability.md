@@ -73,9 +73,10 @@ and outcome. Byte counts are not network/encoded-wire traffic measurements.
 
 Development OTP logging is a separate, explicit exception and not a request-log
 feature: the memory sender always logs codes, and local-aws logs successfully
-delivered codes only when `SHIPSHAPE_DEV_LOG_OTP=true` (on by default in FT
-Compose). The aws backend rejects that flag. LocalStack's
-inbox/logs and runtime-level diagnostics have separate sensitivity considerations.
+delivered codes only when explicitly enabled with `SHIPSHAPE_DEV_LOG_OTP=true`.
+Compose defaults to off; automated functional tests force it off. The aws backend
+rejects the flag. LocalStack's inbox/logs and runtime-level diagnostics have separate
+sensitivity considerations.
 
 ## Error-returning handlers
 

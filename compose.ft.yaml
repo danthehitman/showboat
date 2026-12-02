@@ -35,8 +35,8 @@ services:
     environment:
       SHIPSHAPE_DEV: "true"
       SHIPSHAPE_LOG_LEVEL: "${SHIPSHAPE_LOG_LEVEL:-info}"
-      # Local convenience only; the aws backend rejects this opt-in.
-      SHIPSHAPE_DEV_LOG_OTP: "${SHIPSHAPE_DEV_LOG_OTP:-true}"
+      # Manual local opt-in only; the AWS backend rejects it.
+      SHIPSHAPE_DEV_LOG_OTP: "${SHIPSHAPE_DEV_LOG_OTP:-false}"
       SHIPSHAPE_LISTEN_ADDR: "0.0.0.0:8080"
       SHIPSHAPE_ADMIN_EMAILS: "ft-admin@example.com,browser@example.com,lifecycle@example.com,replacement@example.com,attempts@example.com,requests@example.com,concurrent@example.com,issuance@example.com,expiry@example.com,restart@example.com,danthehitman@gmail.com"
       SHIPSHAPE_BROWSER_ORIGIN: "https://localhost:18443"

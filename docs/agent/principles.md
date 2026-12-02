@@ -72,9 +72,10 @@
 
 ### Local logging
 
-- (adopted) OTP warnings are permitted only in memory mode and opt-in local AWS mode.
-  Cloud mode rejects the opt-in. Automated tests never read codes from logs; use injected
-  senders or the local SES inbox.
+- OTP warnings are permitted only for the local memory sender and explicit manual
+  opt-in with local AWS. Everyday Compose development and automated functional runs
+  disable local AWS logging; cloud mode rejects the opt-in. Automated tests never
+  read codes from logs; use injected senders or the local SES inbox.
 
 ### Web and existing hosting
 

@@ -143,7 +143,7 @@ not trusted; deployment requires an explicit proxy/edge-limit design.
 | --- | --- |
 | `SHIPSHAPE_DEV` | Required `true` for local modes; must be unset/false for aws |
 | `SHIPSHAPE_LOG_LEVEL` | debug/info/warn/error; default info; successful health logs at debug |
-| `SHIPSHAPE_DEV_LOG_OTP` | Log successful local SES deliveries; default false in config, true in FT Compose; forbidden true in aws |
+| `SHIPSHAPE_DEV_LOG_OTP` | Opt in to logging successful local SES deliveries; default false, disabled in automated FT, forbidden true in aws |
 | `SHIPSHAPE_ADMIN_EMAILS` | Permanent administrators (comma-separated, at least one). They need no user record, so they cannot be locked out by a table edit. Everyone else is a `USER#` item. |
 | `SHIPSHAPE_BROWSER_ORIGIN` | Optional exact HTTPS origin (no trailing slash); enables cookie-only `/api/browser/…` routes with Origin/custom-header CSRF protection; default disabled |
 | `SHIPSHAPE_LISTEN_ADDR` | Default `127.0.0.1:8080`; explicit container override `0.0.0.0:8080` |

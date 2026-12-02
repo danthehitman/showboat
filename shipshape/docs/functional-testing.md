@@ -135,11 +135,10 @@ https://docs.localstack.cloud/aws/getting-started/auth-token/
 - Compose's stable OTP key is a **public local fixture**, not a deployment secret.
   A real deployment needs managed secrets and a key rotation policy.
 - Functional tests retrieve OTPs only through the emulator's developer API, never
-  by scraping API logs or via a credential backdoor endpoint. Separately, FT Compose
-  enables `SHIPSHAPE_DEV_LOG_OTP` for manual inspection; that log line is a
-  convenience, not a test dependency. Both the local inbox and these logs
-  contain credentials: do not expose them or publish
-  them as test artifacts.
+  from application logs or a credential backdoor. `make functional-tests` forces OTP
+  logging off. For manual inspection only, opt in with `SHIPSHAPE_DEV_LOG_OTP=true
+  make ft-up`. Treat any such logs and the local inbox as credential-bearing; do not
+  expose them or publish them as test artifacts.
 - FT auth-route IP limiting is explicitly 300 requests/minute so the suite can
   share one runner IP. Direct execution defaults to 30; neither disables limiting.
 

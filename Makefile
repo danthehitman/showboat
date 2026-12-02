@@ -87,6 +87,7 @@ functional-tests:
 	    printf '%s\n' 'The showboat-ft test stack already exists. Run make ft-down before make functional-tests.' >&2; \
 	    exit 1; \
 	  fi; \
+	  export SHIPSHAPE_DEV_LOG_OTP=false; \
 	  $(FT_COMPOSE) build functional-tests; \
 	  trap 'status=$$?; $(FT_REMOVE) || { [ "$$status" -ne 0 ] || status=1; }; exit "$$status"' EXIT; \
 	  $(FT_REMOVE); \
