@@ -3,6 +3,7 @@ package middleware
 import (
 	"log/slog"
 	"net/http"
+	"strings"
 
 	weberror "shipshape/internal/web/error"
 	"shipshape/internal/web/utils"
@@ -36,7 +37,9 @@ func ErrorHandler(logger *slog.Logger, next AppHandler) http.Handler {
 		}
 		switch status {
 		case http.StatusUnauthorized:
-			wrapped.Header().Set("WWW-Authenticate", "Bearer")
+			if !strings.HasPrefix(r.URL.Path, "/api/browser/") {
+				wrapped.Header().Set("WWW-Authenticate", "Bearer")
+			}
 		case http.StatusTooManyRequests:
 			wrapped.Header().Set("Retry-After", "60")
 		}

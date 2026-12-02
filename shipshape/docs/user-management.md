@@ -64,7 +64,8 @@ and re-adding them later does not revive the old session.
 
 ## Local development (LocalStack)
 
-`make ft-up` pre-seeds nothing. Administrators come from Compose. To add a user:
+`make up` starts the standard local-aws development project. Administrators come
+from compose.dev.yaml; no user records are pre-seeded. To add a user:
 
 ```sh
 AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1 \

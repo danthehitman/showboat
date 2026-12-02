@@ -1,0 +1,42 @@
+# Layer over compose.ft.yaml to reuse the validated local-aws services.
+# Different project/network/data from destructive functional-test runs.
+name: showboat-dev
+
+services:
+  localstack:
+    ports:
+      - "127.0.0.1:4566:4566"
+
+  api:
+    environment:
+      SHIPSHAPE_ADMIN_EMAILS: "dan@example.com,danthehitman@gmail.com"
+      SHIPSHAPE_DEV_LOG_OTP: "false"
+    ports:
+      - "127.0.0.1:18080:8080"
+
+  ui:
+    build:
+      context: ./shipshape/api
+      target: ui-dev
+    # Read owner-only local certificate files without making them world-readable.
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    command: ["-cert", "/certs/localhost.pem", "-key", "/certs/localhost-key.pem", "-web", "/web"]
+    volumes:
+      - ./web:/web:ro
+      - ./.local/ui/localhost.pem:/certs/localhost.pem:ro
+      - ./.local/ui/localhost-key.pem:/certs/localhost-key.pem:ro
+    ports:
+      - "127.0.0.1:18443:8443"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-check-certificate", "-q", "-O", "/dev/null", "https://127.0.0.1:8443/healthz"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+      start_period: 2s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [functional]

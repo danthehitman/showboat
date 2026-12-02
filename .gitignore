@@ -10,6 +10,7 @@
 
 # Local toolchain, Terraform state/plans/config, deployment artifacts
 .tools/
+.local/
 **/.terraform/
 **/*.tfstate
 **/*.tfstate.*

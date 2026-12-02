@@ -8,8 +8,8 @@ changes or deployment are required for local logging.
 From the repository root:
 
 ```sh
-make ft-up
-docker compose -f compose.ft.yaml logs --follow api
+make up
+make logs
 ```
 
 Send a request from Postman or another terminal:
@@ -37,12 +37,12 @@ Distributed tracing is not added here.
 GET/HEAD health checks are debug-only to avoid logging a probe every few seconds:
 
 ```sh
-SHIPSHAPE_LOG_LEVEL=debug make ft-up
-docker compose -f compose.ft.yaml logs --follow api
+SHIPSHAPE_LOG_LEVEL=debug make up
+make logs
 ```
 
 This recreates the API with the selected environment setting, not the database.
-Return to normal logging with `SHIPSHAPE_LOG_LEVEL=info make ft-up`.
+Return to normal logging with `SHIPSHAPE_LOG_LEVEL=info make up`.
 Direct Go execution and local Lambda Compose accept the same setting. Real
 Lambda also has platform log-level filtering; enabling cloud debug requires a
 reviewed configuration change there as well. Startup logs are not HTTP requests

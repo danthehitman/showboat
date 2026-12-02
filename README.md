@@ -4,9 +4,10 @@ A public portfolio evolving into a digital magazine, with a private engineering
 workbench for selected features and demonstrations. This source repository is
 private; no employer repositories or code are involved.
 
-The first magazine issue will be Dan's resume. The first planned UI feature is
-Shipshape's conversation-to-repository workflow, inside a shared header/panel
-shell. See the [UI and Shipshape design](docs/showboat-ui-and-shipshape.md) for
+The first magazine issue will be Dan's resume. A local vanilla HTML/CSS/JS
+header/panel shell is available with `make up`; see [UI development](web/README.md).
+The first planned functional UI feature is Shipshape's conversation-to-repository
+workflow. See the [UI and Shipshape design](docs/showboat-ui-and-shipshape.md) for
 agreed scope and decisions to resolve before implementation. The
 [browser session and hosting direction](docs/browser-sessions-and-hosting.md)
 covers refresh-persistent sign-in, public development and future site migration.
@@ -20,7 +21,9 @@ An agent-assisted project bootstrapper, developed within this repository.
 The first implemented slice is its Go authentication API: email OTP sign-in,
 bearer-token sessions, SES/DynamoDB adapters tested in LocalStack, and a protected
 identity endpoint. Agent orchestration, GitHub
-operations, the browser UI, and the Rust TUI are not implemented yet.
+operations and the Rust TUI are not implemented yet. The local browser supports
+cookie-backed sign-in, refresh and logout via `make up`; those browser
+routes and hosting changes have not been deployed.
 
 - [Shipshape overview](shipshape/README.md)
 - [Run the API](shipshape/api/README.md)
@@ -36,12 +39,11 @@ operations, the browser UI, and the Rust TUI are not implemented yet.
 Requires Docker Compose and Make. Run from this directory:
 
 ```sh
-make unit-tests        # Go unit/in-process tests; no containers required
-make ft-up             # Start and wait for health; API on 127.0.0.1:18080
-make functional-tests  # Reset FT, test auth + actual API restart, leave services up
-make ft-logs           # Follow development logs (may contain OTPs)
-make ft-down           # Stop environment
-make ft-reset          # Stop and remove functional data volumes
+make up                # Start HTTPS UI, API and LocalStack
+make down              # Stop development
+make logs              # Follow development logs
+make test              # JavaScript + race-enabled Go unit tests
+make functional-tests  # Isolated fixture reset/auth/restart suite; auto-cleanup
 make lambda-smoke      # Separate packaged Lambda runtime smoke; auto-cleanup
 ```
 

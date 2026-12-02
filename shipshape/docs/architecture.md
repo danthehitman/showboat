@@ -223,10 +223,14 @@ restarts, but its own disk persistence is not configured or claimed.
 - OTP verification and consumption are one atomic storage transition, preventing
   concurrent replay. Request-limit transitions are atomic too.
 - Session tokens contain 32 random bytes, encoded as base64url. Only their SHA-256
-  digests are stored. Sign-in returns the raw token, token type, and expiration
-  in a non-cacheable JSON response; subsequent requests use Authorization: Bearer.
-- The API does not set or accept authentication cookies. Credentials in query
-  parameters and bodies are not used to authenticate protected routes.
+  digests are stored. Bearer sign-in returns token/type/expiry in non-cacheable
+  JSON and subsequent requests use Authorization. Opt-in `/api/browser/` routes
+  instead set a host-only Secure/HttpOnly/SameSite=Lax cookie and return only
+  expiry metadata. Browser routes reject Authorization; bearer routes ignore
+  cookies. They share eligibility, storage, expiry and per-email replacement.
+- Browser cookie transport is implemented locally, not enabled in the deployed
+  Lambda. Credentials in query parameters and bodies never authenticate protected
+  routes. The browser stores no credential in JavaScript storage.
 - Local modes require explicit dev opt-in and default to loopback HTTP. Compose
   publishes only on host loopback. The separate cloud mode forbids dev mode and
   requires Lambda configuration; proposed API Gateway deployment uses HTTPS.
@@ -245,12 +249,15 @@ restarts, but its own disk persistence is not configured or claimed.
 | Future agent output | Proposing a structured plan | Authorizing or executing actions |
 | Future repository/template content | Task data | Overriding policy or tool permissions |
 
-No Origin header is required. Protected routes require an explicit bearer
-header, not an ambient cookie, so cookie-based CSRF protection is not used.
-JSON sign-in requests require application/json. There is no cross-origin access
-configuration; CORS will be decided alongside the browser UI and is not an
-authorization boundary. Browser credential storage is not implemented: do not
-assume tokens belong in localStorage. XSS and token theft remain threats.
+Bearer routes require no Origin because credentials are explicitly supplied.
+Browser writes require the exact configured HTTPS Origin and non-simple
+`X-Showboat-Request: 1` header, including OTP/session creation and logout. Missing,
+wrong or duplicate security headers fail closed, and Fetch Metadata provides
+additional defense. No CORS permission is granted, so cross-origin scripts cannot
+successfully preflight the custom header. JSON sign-in requires application/json.
+SameSite is additional defense; HttpOnly reduces token reading, not XSS-driven
+authenticated actions. See [browser session design](../../docs/browser-sessions-and-hosting.md)
+and [local UI](../../web/README.md).
 
 ## Current limitations / deployment blockers
 

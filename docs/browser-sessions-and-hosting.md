@@ -1,7 +1,8 @@
 # Browser sessions and Showboat hosting direction
 
-Status: agreed direction, **not implemented**. The deployed API still uses
-bearer authentication. This document does not authorize infrastructure changes.
+Status: browser routes and local HTTPS UI implemented and verified locally.
+The deployed API still uses bearer authentication; no browser routes or hosting
+changes have been deployed. This document does not authorize infrastructure changes.
 
 ## Public development environment
 
@@ -39,11 +40,13 @@ For the browser cookie:
 - `Secure`, `HttpOnly`, host-only (no `Domain` attribute), `Path=/` and
   `SameSite=Lax`.
 - Lifetime aligned with server session expiry; refresh restores the existing
-  session, not a new session or an automatic extension of expiry. Exact cookie
-  name and browser route contracts remain to be specified.
+  session, not a new session or an automatic extension of expiry. The cookie
+  name is `__Host-showboat_session`; browser routes are specified below.
 - Explicit CSRF protection on state-changing browser routes, including sign-in
-  and logout. SameSite is defense-in-depth, not the only control. Choose the
-  mechanism and test missing/invalid protections before implementation.
+  and logout: exact configured `Origin` plus `X-Showboat-Request: 1`. Cross-origin
+  scripts require a successful preflight to send this non-simple header; the API
+  grants no CORS permission. Missing, duplicate or mismatched headers fail closed.
+  SameSite and Fetch Metadata checks are additional defenses, not the only control.
 - Logout revokes server state and clears the cookie with matching scope.
 - No auth token in JavaScript storage, URLs or rendered markup. HttpOnly limits
   credential reading, not XSS-driven authenticated actions; safe rendering and
@@ -106,10 +109,37 @@ API domains, forwarding/cache settings and migration choices. No AWS resources
 were changed; existing infrastructure ownership still requires review before
 choosing a migration.
 
-## Before coding
+## Implemented local contract
 
-Resolve the browser route/cookie/CSRF contract, local HTTPS or development-only
-cookie handling, actual serving topology and caching controls. Auth responses
-must not be publicly cached; a shared CDN must not cache personalized API
-responses or forward credentials to the static origin. Follow with implementation
-and explicit bearer-versus-cookie, CSRF, expiry/revocation and cache-safety tests.
+Browser routes are opt-in through `SHIPSHAPE_BROWSER_ORIGIN`, an exact HTTPS
+origin without a path, credentials, query, fragment or explicit default port.
+Unset means disabled. The existing Lambda configuration does not set it yet.
+
+| Route | Result |
+| --- | --- |
+| `POST /api/browser/otp` | Generic 202; shares OTP issuance rules |
+| `POST /api/browser/session` | Secure cookie + expiry metadata; never token JSON |
+| `GET /api/browser/me` | Cookie-only identity; clears invalid cookie on 401 |
+| `DELETE /api/browser/session` | Revoke and clear cookie on success |
+
+Browser routes reject Authorization headers rather than choosing a credential
+precedence. Bearer routes continue ignoring cookies. Dependency failures do not
+clear a potentially valid cookie. All responses have `Cache-Control: no-store`.
+Browser routes do not advertise a Bearer challenge on 401.
+
+`make up` starts the standard showboat-dev Compose environment: static HTTPS
+UI/proxy at `https://localhost:18443`, API and LocalStack. The local proxy serves
+only the UI directory and forwards to the fixed Compose API; it has no AWS SDK
+clients. Certificates are ignored and self-signed; no insecure-cookie exception
+or trust-store installation. Codes are in the local SES inbox, not real email.
+`make down`, `logs` and `test` complete the everyday workflow. Destructive tests
+use a separate private-network project. See [UI usage](../web/README.md).
+
+## Before cloud deployment
+
+Review actual serving topology, forwarding, paths, caching and CSRF policies;
+local success does not validate CloudFront/API Gateway behavior. Auth responses
+must not be publicly cached and credentials must not reach the static origin.
+Tests for bearer-versus-cookie isolation, CSRF, expiry/revocation and local browser
+refresh/logout pass; live CDN behavior requires a separately approved plan and
+post-deployment checks.

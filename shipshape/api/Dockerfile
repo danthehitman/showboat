@@ -7,6 +7,9 @@ COPY cmd/ ./cmd/
 COPY internal/ ./internal/
 RUN CGO_ENABLED=0 go build -trimpath -o /out/server ./cmd/server
 
+FROM build AS ui-build
+RUN CGO_ENABLED=0 go build -trimpath -o /out/ui-dev ./cmd/ui-dev
+
 FROM build AS test-build
 COPY test/functional/ ./test/functional/
 RUN CGO_ENABLED=0 go test -c -tags=functional -o /out/functional.test ./test/functional
@@ -21,6 +24,11 @@ FROM runtime AS api
 COPY --from=build /out/server /app/server
 EXPOSE 8080
 ENTRYPOINT ["/app/server"]
+
+FROM runtime AS ui-dev
+COPY --from=ui-build /out/ui-dev /app/ui-dev
+EXPOSE 8443
+ENTRYPOINT ["/app/ui-dev"]
 
 FROM runtime AS functional-tests
 COPY --from=test-build /out/functional.test /app/functional.test

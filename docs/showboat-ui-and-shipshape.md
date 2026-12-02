@@ -1,8 +1,11 @@
 # Showboat UI and Shipshape: first feature design
 
-Status: agreed product direction; not implemented. Browser session and environment
-direction is recorded in [browser sessions and hosting](browser-sessions-and-hosting.md).
-Remaining security and integration choices require discussion before implementation.
+Status: local page shell and native sign-in panel with cookie-backed browser
+authentication implemented in [`web/`](../web/README.md). Capabilities and Shipshape
+UI are not implemented; browser auth has not been deployed. Browser session and environment direction is recorded in
+[browser sessions and hosting](browser-sessions-and-hosting.md). Remaining security
+and integration choices require discussion before implementation. Palette and
+style guide are the next visual design discussion.
 
 ## Purpose and context
 
@@ -42,8 +45,8 @@ focus movement/return, and accessible status messages from the start.
 Sign-in uses email OTP: enter email, request a code, exchange it for an opaque
 session, then refresh identity/capabilities. The agreed browser transport is a
 host-only HttpOnly cookie so sign-in survives refresh; existing non-browser bearer
-routes remain explicit and unchanged. Cookie routes and CSRF protection are not
-yet implemented. Preserve generic OTP responses; do not reveal eligibility.
+routes remain explicit and unchanged. Cookie routes and Origin/custom-header
+CSRF protection are implemented locally, not deployed. Preserve generic OTP responses; do not reveal eligibility.
 Logout revokes the session and clears its cookie and private UI state. Expired
 or revoked sessions return the UI to an appropriate signed-out state.
 
@@ -117,9 +120,9 @@ future rich-text rendering requires an explicit sanitization approach.
 
 ## Decisions before implementation
 
-1. **Browser session implementation:** HttpOnly cookie transport is agreed;
-   specify separate browser routes, cookie lifetime/name, CSRF mechanism, local
-   development and lifecycle tests. Keep bearer clients working. See the
+1. **Browser cloud deployment:** HttpOnly cookie transport, separate browser
+   routes, CSRF mechanism and local lifecycle checks are implemented. Review
+   hosting/forwarding and verify real browser behavior before deployment. See the
    [session decision](browser-sessions-and-hosting.md#session-decision).
 2. **UI origin and serving:** public development at `arkcolabs.com`, with
    same-origin browser API routing. Map existing hosting before choosing the

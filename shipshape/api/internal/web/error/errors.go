@@ -23,6 +23,13 @@ func (e UnsupportedMediaTypeError) publicResponse() (int, string) {
 	return http.StatusUnsupportedMediaType, e.Message
 }
 
+type ForbiddenError struct{}
+
+func (ForbiddenError) Error() string { return "request forbidden" }
+func (ForbiddenError) publicResponse() (int, string) {
+	return http.StatusForbidden, "request forbidden"
+}
+
 type TooManyRequestsError struct{}
 
 func (TooManyRequestsError) Error() string { return "too many requests" }

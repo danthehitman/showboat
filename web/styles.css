@@ -1,0 +1,260 @@
+/* Temporary neutral tokens. Palette and typography direction come next. */
+:root {
+  color-scheme: light;
+  --color-page: #f8f7f4;
+  --color-surface: #fff;
+  --color-text: #242424;
+  --color-muted: #62615e;
+  --color-line: #d7d5cf;
+  --color-focus: #2559a7;
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --page-gutter: clamp(1rem, 4vw, 4rem);
+  --panel-width: 32rem;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+  color: var(--color-text);
+  background: var(--color-page);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+button,
+input,
+summary {
+  font: inherit;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-text);
+  border-radius: 0.25rem;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+button:hover {
+  background: var(--color-page);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+/* Grid owns the page's rows. Content can grow; the document scrolls. */
+.site {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+/* Flex owns the header's one-dimensional alignment. */
+.site-header,
+.site-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.site-header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: var(--space-2) var(--page-gutter);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.wordmark {
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -0.05em;
+  color: inherit;
+  text-decoration: none;
+}
+
+.magazine {
+  min-width: 0;
+  padding: clamp(3rem, 12vh, 8rem) var(--page-gutter);
+}
+
+/* Ordinary document flow is enough for an editorial text stack. */
+.issue-placeholder {
+  max-width: 48rem;
+}
+
+.issue-placeholder > * + *,
+.panel-body > * + * {
+  margin-top: var(--space-3);
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.intro {
+  font-size: 1.125rem;
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+/* A modal overlays the page instead of changing the magazine layout.
+   Never set display on a closed dialog: that would override native hiding. */
+.panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(100%, var(--panel-width));
+  height: 100dvh;
+  max-width: 100%;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--color-line);
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.panel[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.panel::backdrop {
+  background: rgb(0 0 0 / 25%);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.panel-body {
+  min-height: 0;
+  padding: var(--space-3);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.panel-footer {
+  padding: var(--space-3);
+  border-top: 1px solid var(--color-line);
+  font-size: 0.875rem;
+}
+
+.quiet-button {
+  border-color: var(--color-line);
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--space-1);
+  left: var(--space-1);
+  z-index: 1;
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text);
+  background: var(--color-surface);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Forms remain ordinary flow; only the field stack needs consistent gaps. */
+fieldset {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+input {
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-line);
+  border-radius: 0.25rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.site-actions {
+  flex-wrap: wrap;
+}
+
+.account-menu {
+  position: relative;
+}
+
+.account-menu summary {
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+}
+
+.account-options {
+  position: absolute;
+  right: 0;
+  z-index: 1;
+  width: min(18rem, 80vw);
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+/* No breakpoint is needed yet: the capped panel naturally fills narrow screens. */

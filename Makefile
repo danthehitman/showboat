@@ -1,6 +1,9 @@
 .DEFAULT_GOAL := help
 
-COMPOSE := docker compose -f compose.ft.yaml
+COMPOSE := docker compose --project-name showboat-ft -f compose.ft.yaml
+DEV_COMPOSE := docker compose --project-name showboat-dev -f compose.ft.yaml -f compose.dev.yaml
+export LOCAL_UID := $(shell id -u)
+export LOCAL_GID := $(shell id -g)
 LAMBDA_COMPOSE := docker compose -f compose.lambda.yaml
 TF := $(CURDIR)/scripts/terraform.sh
 AWS_PROFILE ?= arkcolabs
@@ -10,16 +13,18 @@ TF_BOOT := shipshape/infra/terraform/bootstrap
 TF_APP := shipshape/infra/terraform/shipshape
 TF_SITE := shipshape/infra/terraform/showboat
 
-.PHONY: help unit-tests ft-up functional-tests ft-logs ft-down ft-reset lambda-build lambda-smoke lambda-down lambda-zip tf-check aws-bootstrap-plan aws-bootstrap-apply aws-preview aws-init aws-plan aws-apply aws-create-otp-key showboat-init showboat-import-plan
+.PHONY: help up down logs test functional-tests lambda-build lambda-smoke lambda-down lambda-zip tf-check aws-bootstrap-plan aws-bootstrap-apply aws-preview aws-init aws-plan aws-apply aws-create-otp-key showboat-init showboat-import-plan
 
 help:
 	@printf '%s\n' \
-	  'make unit-tests        Run Go unit/in-process tests with the race detector' \
-	  'make ft-up             Build/start the functional environment and wait for health' \
-	  'make functional-tests  Reset FT data, test SES/DynamoDB and actual API restart' \
-	  'make ft-logs           Follow functional-environment logs (may contain development OTPs)' \
-	  'make ft-down           Stop/remove containers and network; preserve volumes' \
-	  'make ft-reset          Stop/remove containers, network, and functional data volumes' \
+	  'Everyday development:' \
+	  '  make up              Start HTTPS UI, API and LocalStack together' \
+	  '  make down            Stop the development environment' \
+	  '  make logs            Follow development logs' \
+	  '  make test            Run JavaScript and Go unit tests' \
+	  '' \
+	  'Separate verification / deployment:' \
+	  'make functional-tests  Isolated SES/DynamoDB/restart tests; clean up afterward' \
 	  'make lambda-build      Build the local AL2023 Lambda/RIE image (linux/amd64)' \
 	  'make lambda-smoke      Test the packaged Lambda runtime; clean up afterward' \
 	  'make lambda-down       Remove only the local Lambda test environment' \
@@ -32,30 +37,32 @@ help:
 	  'make showboat-import-plan  Plan adoption of existing hosting; no import/apply' \
 	  'See shipshape/docs/aws-deployment.md before any AWS writes'
 
-unit-tests:
+up:
+	./scripts/create-local-ui-cert.sh
+	$(DEV_COMPOSE) up --build --detach --wait --wait-timeout 180 ui
+	@printf '\nUI: https://localhost:18443\nLocal inbox: http://127.0.0.1:4566/_aws/ses\nSign in as dan@example.com; no real email is sent.\n'
+
+down:
+	$(DEV_COMPOSE) --profile tests down --remove-orphans
+
+logs:
+	$(DEV_COMPOSE) logs --follow ui api localstack
+
+test:
+	node --test web/test/unit/*.test.js
 	cd shipshape/api && go test -race ./test/unit/...
 
-ft-up:
-	$(COMPOSE) up --build --detach --wait --wait-timeout 180 api
-
 functional-tests:
-	$(COMPOSE) build functional-tests
-	$(COMPOSE) --profile tests down --volumes --remove-orphans
-	$(COMPOSE) up --build --detach --wait --wait-timeout 180 api
-	$(COMPOSE) run --rm --no-deps functional-tests
-	$(COMPOSE) run --rm --no-deps -e SHIPSHAPE_FT_PHASE=prepare functional-tests -test.run='^TestRestartPrepare$$'
-	$(COMPOSE) restart api
-	$(COMPOSE) up --detach --wait --wait-timeout 60 api
-	$(COMPOSE) run --rm --no-deps -e SHIPSHAPE_FT_PHASE=verify functional-tests -test.run='^TestRestartVerify$$'
-
-ft-logs:
-	$(COMPOSE) logs --follow api localstack
-
-ft-down:
-	$(COMPOSE) --profile tests down --remove-orphans
-
-ft-reset:
-	$(COMPOSE) --profile tests down --volumes --remove-orphans
+	@set -eu; \
+	  trap 'status=$$?; $(COMPOSE) --profile tests down --volumes --remove-orphans; exit $$status' EXIT; \
+	  $(COMPOSE) build functional-tests; \
+	  $(COMPOSE) --profile tests down --volumes --remove-orphans; \
+	  $(COMPOSE) up --build --detach --wait --wait-timeout 180 api; \
+	  $(COMPOSE) run --rm --no-deps functional-tests; \
+	  $(COMPOSE) run --rm --no-deps -e SHIPSHAPE_FT_PHASE=prepare functional-tests -test.run='^TestRestartPrepare$$'; \
+	  $(COMPOSE) restart api; \
+	  $(COMPOSE) up --detach --wait --wait-timeout 60 api; \
+	  $(COMPOSE) run --rm --no-deps -e SHIPSHAPE_FT_PHASE=verify functional-tests -test.run='^TestRestartVerify$$'
 
 lambda-build:
 	$(LAMBDA_COMPOSE) build lambda

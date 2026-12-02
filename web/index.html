@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Showboat</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./js/main.js"></script>
+  </head>
+  <body class="site">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <a class="wordmark" href="./" aria-label="Showboat home">Showboat</a>
+      <nav class="site-actions" aria-label="Account">
+        <p id="session-status" class="muted" role="status">Sign-in requires JavaScript.</p>
+        <button id="session-retry" type="button" hidden>Retry</button>
+        <button id="sign-in" type="button" aria-haspopup="dialog" aria-controls="sign-in-panel" hidden>Sign in</button>
+        <details id="account-menu" class="account-menu" hidden>
+          <summary>Account</summary>
+          <div class="account-options">
+            <p id="account-email"></p>
+            <button id="logout" type="button">Log out</button>
+          </div>
+        </details>
+      </nav>
+    </header>
+
+    <main id="main" class="magazine" tabindex="-1">
+      <section class="issue-placeholder" aria-labelledby="issue-title">
+        <p class="eyebrow">Issue 01 · In progress</p>
+        <h1 id="issue-title">Dan’s Resume</h1>
+        <p class="intro">A place for the work, and the stories behind it.</p>
+        <p class="muted">The first issue is taking shape. This is the beginning of Showboat.</p>
+      </section>
+      <noscript><p class="muted">JavaScript is needed to sign in to the workbench.</p></noscript>
+    </main>
+
+    <dialog id="sign-in-panel" class="panel" aria-labelledby="panel-title" aria-describedby="panel-description">
+      <header class="panel-header">
+        <h2 id="panel-title" tabindex="-1">Sign in</h2>
+        <button class="quiet-button" type="button" data-close-panel>Close</button>
+      </header>
+      <div class="panel-body">
+        <p id="panel-description" class="intro">The private workbench starts here.</p>
+        <form id="email-form">
+          <fieldset>
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+            <button type="submit">Send a code</button>
+          </fieldset>
+        </form>
+        <form id="otp-form" hidden>
+          <p class="muted">If this email is authorized, a code has been sent. Check your inbox and spam folder.</p>
+          <p id="otp-email"></p>
+          <fieldset>
+            <label for="otp">Six-digit code</label>
+            <input id="otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+            <button type="submit">Sign in</button>
+            <button id="change-email" class="quiet-button" type="button">Change email / request another code</button>
+          </fieldset>
+        </form>
+        <p id="auth-feedback" role="status" aria-atomic="true"></p>
+      </div>
+      <footer class="panel-footer">
+        <p class="muted">Your session survives refresh. Closing this panel does not cancel it.</p>
+      </footer>
+    </dialog>
+  </body>
+</html>

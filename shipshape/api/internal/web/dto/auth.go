@@ -43,6 +43,11 @@ type SessionResponse struct {
 	ExpiresAt time.Time `json:"expires_at"`
 }
 
+// BrowserSessionResponse never contains the session credential.
+type BrowserSessionResponse struct {
+	ExpiresAt time.Time `json:"expires_at"`
+}
+
 type IdentityResponse struct {
 	Email string `json:"email"`
 }

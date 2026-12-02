@@ -68,8 +68,8 @@ func (a *apiClient) call(t *testing.T, method, path, body string, headers map[st
 	if res.Header.Get("Cache-Control") != "no-store" {
 		t.Fatal("missing no-store response header")
 	}
-	if res.Header.Get("Set-Cookie") != "" {
-		t.Fatal("API unexpectedly set a cookie")
+	if res.Header.Get("Set-Cookie") != "" && !strings.HasPrefix(path, "/api/browser/") {
+		t.Fatal("bearer API unexpectedly set a cookie")
 	}
 	return data, res.Header
 }

@@ -4,14 +4,24 @@ Go authentication foundation following `simple-api`'s layered architecture.
 Requires Go 1.26. Uses AWS SDK for Go v2 for SES and DynamoDB; versions are pinned
 in `go.mod`/`go.sum`. The local module name `shipshape` is not a public repository.
 
+## Local browser sign-in
+
+From the repository root, `make up` starts HTTPS UI, API and LocalStack together.
+Open `https://localhost:18443`, accept the local-only self-signed certificate and
+sign in as `dan@example.com`. Read the code at `http://127.0.0.1:4566/_aws/ses`.
+No real email is sent. See the [UI guide](../../web/README.md) for refresh/logout and limitations.
+Browser routes are separate from bearer routes and opt-in via
+`SHIPSHAPE_BROWSER_ORIGIN`; current AWS configuration does not enable them.
+
 ## Recommended: local AWS emulation
 
 From the repository root:
 
 ```sh
-make ft-up
-make functional-tests
-make ft-reset
+make up
+make logs
+make down
+make functional-tests   # Separate project; auto-cleanup, safe alongside development
 ```
 
 Compose starts SES/DynamoDB in pinned LocalStack, initializes the table and sender,
@@ -20,11 +30,12 @@ or email delivery is needed. The inbox is an emulator, not an SMTP mailbox.
 
 - API: `http://127.0.0.1:18080`
 - LocalStack: `http://127.0.0.1:4566`
-- Fixture user: `ft-admin@example.com` (additional test identities are in Compose)
+- Development user: `dan@example.com`; isolated FT identities are in compose.ft.yaml
 
 Both ports are local-only. API sessions and pending OTPs survive **API** restarts.
 The emulator is ephemeral; its state is lost when the emulator is restarted or
-removed. The functional workflow resets the entire environment before each run.
+removed. Functional tests reset only their separate, unpublished-port project,
+not the running development environment.
 
 See [functional testing](../docs/functional-testing.md) for lifecycle, coverage,
 restart phases, LocalStack version selection, and security details.
@@ -54,29 +65,21 @@ curl -i http://127.0.0.1:18080/api/me  # 401
 
 curl -i -X POST http://127.0.0.1:18080/auth/otp \
   -H 'Content-Type: application/json' \
-  -d '{"email":"ft-admin@example.com"}'
+  -d '{"email":"dan@example.com"}'
 ```
 
-By default, `make ft-up` also logs successfully delivered local OTPs:
+Development OTP logs are disabled in the standard environment. The local-only
+logging opt-in remains available internally; AWS mode rejects it.
 
-```sh
-docker compose -f compose.ft.yaml logs --follow api
-# DEVELOPMENT ONLY: email OTP ... otp=123456 ...
-```
-
-This is enabled by the local-only `SHIPSHAPE_DEV_LOG_OTP=true` flag. Disable it
-with `SHIPSHAPE_DEV_LOG_OTP=false make ft-up`. AWS mode rejects the opt-in.
-These warning entries contain credentials: do not share/export local API logs.
-
-Alternatively, inspect the **local** SES inbox at `http://127.0.0.1:4566/_aws/ses`. Select the
-latest message whose `Destination.ToAddresses` contains `ft-admin@example.com`,
+Inspect the **local** SES inbox at `http://127.0.0.1:4566/_aws/ses`. Select the
+latest message whose `Destination.ToAddresses` contains `dan@example.com`,
 and copy the six-digit code from `Body.text_part`. The inbox contains credentials;
 do not expose it or share its contents. With `jq`, capture the session token:
 
 ```sh
 TOKEN=$(curl -fsS -X POST http://127.0.0.1:18080/auth/session \
   -H 'Content-Type: application/json' \
-  -d '{"email":"ft-admin@example.com","otp":"123456"}' | jq -er '.token')
+  -d '{"email":"dan@example.com","otp":"123456"}' | jq -er '.token')
 
 curl -i http://127.0.0.1:18080/api/me -H "Authorization: Bearer $TOKEN"
 curl -i -X DELETE http://127.0.0.1:18080/auth/session -H "Authorization: Bearer $TOKEN"
@@ -89,9 +92,9 @@ copy `token` into Authorization → Bearer Token. Never commit tokens, log them,
 put them in URLs, or export them in shared collections. Shell-expanded headers
 can be visible to local process-inspection tools; these examples are local-only.
 
-Only Authorization authenticates protected requests. Cookies and URL tokens are
-ignored; no cookies are set or Origin header required. Browser storage and CORS
-remain separate decisions. JSON must use application/json, contain no unknown
+For these bearer routes only Authorization authenticates; cookies/URL tokens are
+ignored and no cookie is set. Separate browser routes use HttpOnly cookies with
+Origin/custom-header CSRF checks. Neither transport grants cross-origin access. JSON must use application/json, contain no unknown
 fields, and be at most 4 KiB. Responses have `Cache-Control: no-store`.
 
 ## Request logs and Postman correlation
@@ -101,14 +104,14 @@ response header. Use that ID
 to find completion and related handler-error logs:
 
 ```sh
-make ft-up
-docker compose -f compose.ft.yaml logs --follow api
+make up
+make logs
 ```
 
 Logs include method, matched route pattern, status, body byte count, duration,
 and request ID—never credentials, bodies, raw URLs, IPs, or arbitrary headers.
 Successful health probes are debug-only. Enable them locally with
-`SHIPSHAPE_LOG_LEVEL=debug make ft-up`; default is info. Both HTTP and Lambda use
+`SHIPSHAPE_LOG_LEVEL=debug make up`; default is info. Both HTTP and Lambda use
 the same middleware. Error-returning handlers now share centralized mapping;
 existing auth/validation response bodies and statuses are unchanged.
 See [HTTP logging and error handling](../docs/http-observability.md).
@@ -142,6 +145,7 @@ not trusted; deployment requires an explicit proxy/edge-limit design.
 | `SHIPSHAPE_LOG_LEVEL` | debug/info/warn/error; default info; successful health logs at debug |
 | `SHIPSHAPE_DEV_LOG_OTP` | Log successful local SES deliveries; default false in config, true in FT Compose; forbidden true in aws |
 | `SHIPSHAPE_ADMIN_EMAILS` | Permanent administrators (comma-separated, at least one). They need no user record, so they cannot be locked out by a table edit. Everyone else is a `USER#` item. |
+| `SHIPSHAPE_BROWSER_ORIGIN` | Optional exact HTTPS origin (no trailing slash); enables cookie-only `/api/browser/…` routes with Origin/custom-header CSRF protection; default disabled |
 | `SHIPSHAPE_LISTEN_ADDR` | Default `127.0.0.1:8080`; explicit container override `0.0.0.0:8080` |
 | `SHIPSHAPE_AUTH_REQUESTS_PER_MINUTE` | Auth-route IP limit; default 30 |
 | `SHIPSHAPE_BACKEND` | `memory` (default), `local-aws`, or explicit Lambda-only `aws` |
@@ -164,9 +168,8 @@ secret suitable for deployment.
 
 ```sh
 # Repository root:
-make unit-tests
-make functional-tests
-make ft-reset
+make test
+make functional-tests    # Automatic isolated cleanup
 
 # From shipshape/api:
 go test -race ./...

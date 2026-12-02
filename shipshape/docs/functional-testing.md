@@ -9,36 +9,33 @@ Buildx is recommended; a legacy builder may work with a Compose warning.
 From the repository root:
 
 ```sh
-make unit-tests        # Race-enabled Go unit/in-process tests; no containers
-make ft-up             # Build/start API + LocalStack, initialize and wait
-make functional-tests  # Reset FT environment, run tests, restart API, verify state
-make ft-logs           # Follow API and LocalStack logs
-make ft-down           # Remove containers/network; retain named test-state volume
-make ft-reset          # Remove containers/network AND named volumes
+make up                # HTTPS UI + API + LocalStack development
+make logs              # Follow development logs
+make down              # Stop development
+make test              # JavaScript + race-enabled Go unit tests
+make functional-tests  # Isolated fixtures/restart tests; automatic cleanup
 ```
 
-Endpoints are bound only to host loopback:
+Development (`showboat-dev`) publishes only loopback endpoints: UI
+`https://localhost:18443`, API `http://127.0.0.1:18080`, inbox
+`http://127.0.0.1:4566/_aws/ses`. See [UI development](../../web/README.md).
 
-- API: `http://127.0.0.1:18080`
-- LocalStack: `http://127.0.0.1:4566`
-
-`SHIPSHAPE_FT_PORT=18081 make ft-up` changes only the API's published host port.
-The runner uses `http://api:8080` and `http://localstack:4566` inside Compose.
-Port 4566 must be available for the emulator.
+Functional tests (`showboat-ft`) publish **no ports**. The runner uses
+`http://api:8080` and `http://localstack:4566` inside its own network. They can
+run alongside development without port conflicts or deleting its data.
 
 ## Request logging
 
-Use `docker compose -f compose.ft.yaml logs --follow api` for application-only
-logs while testing in Postman. Responses include X-Request-ID for correlation.
-Successful health probes are debug-only; to include them, run
-`SHIPSHAPE_LOG_LEVEL=debug make ft-up`. Other HTTP requests log at info by default.
+Use `make logs` while testing the development environment in Postman. Responses
+include X-Request-ID for correlation. Successful health probes are debug-only;
+use `SHIPSHAPE_LOG_LEVEL=debug make up` to include them. Other requests log at info.
 No raw URLs, bodies, credentials, IPs, or user agents are recorded by this
 middleware. See [HTTP observability](http-observability.md) for error handling,
 log fields, privacy boundaries, and the development OTP logging exception.
 
 ## Environment lifecycle
 
-`ft-up` waits for LocalStack's ready hook to complete successfully before
+Compose waits for LocalStack's ready hook to complete successfully before
 starting the API. The hook idempotently creates `shipshape-ft-auth` (string
 partition key `pk`, on-demand billing), enables TTL on `ttl`, and verifies the
 fixture sender `shipshape@example.com`. The API checks the table and sender
@@ -52,15 +49,15 @@ sessions and a pending OTP. Recreating only the API would not reset DynamoDB
 rate-limit state, so full environment recreation is deliberate.
 
 Tests use `-test.count=1`, bounded HTTP/polling timeouts, and separate fixture
-emails. They leave API and emulator running on success or failure for debugging.
-One-shot test containers remove themselves; Make propagates failures.
+emails. An EXIT trap removes FT containers, network and fixture volume on success
+or failure. Make preserves test failures; it does not stop the development project.
 
 LocalStack state is **ephemeral**: it survives an API restart, not removal or
 restart of the emulator. No paid snapshot/persistence feature is enabled. The
 named `ft-state` volume holds only the restart test's short-lived token/code
 fixture, readable by UID 10001 with directory mode 0700 and file mode 0600.
-Successful verification deletes it. On a failure, use `ft-reset` to remove any
-remaining fixture credentials. The API and emulator never mount this volume.
+Successful verification deletes it; the Make EXIT trap also removes its volume
+on failure. The API and emulator never mount this volume.
 
 ## LocalStack version
 
@@ -140,7 +137,13 @@ and expiry setup. They do not import application internals.
 
 The suite covers:
 
-- Health, bearer challenges, forged credentials, cookie/query-token rejection.
+- Health, bearer challenges, forged credentials, cookie/query-token rejection
+  on bearer routes.
+- Opt-in browser routes: SES OTP delivery, cookie-only sign-in/identity/logout,
+  secure cookie attributes, no token JSON, transport isolation and CSRF rejection.
+  These Go emulator tests explicitly supply Cookie headers over HTTP; they do
+  not claim to test browser cookie storage. See the [local HTTPS UI](../../web/README.md)
+  for real browser evaluation.
 - Content type, malformed/oversized JSON, unknown fields, and multiple objects.
 - Generic OTP responses, SES-delivered sign-in, identity, replay rejection, logout.
 - Session replacement and old-token rejection.
@@ -157,19 +160,12 @@ conditional-write retry behavior, configuration guards, and SDK request behavior
 Emulation does not prove AWS IAM, SES sandbox/domain verification/delivery,
 production throttling, or every DynamoDB failure mode.
 
-## Running directly
+## Running tests
 
-Use `make functional-tests` for the entire workflow, including restart phases.
-For only the main HTTP suite on the host, first reset to a dedicated environment:
-
-```sh
-make ft-reset
-make ft-up
-cd shipshape/api
-SHIPSHAPE_FT_URL=http://127.0.0.1:18080 \
-SHIPSHAPE_FT_AWS_URL=http://127.0.0.1:4566 \
-  go test -tags=functional -count=1 -timeout=60s -v ./test/functional/...
-```
+Use `make functional-tests` for the complete workflow, including restart phases.
+Do not point destructive tests at the running development environment. The
+isolated runner uses internal URLs and removes itself afterward. For specialist
+debugging, inspect the recipe rather than adding more everyday lifecycle targets.
 
 The restart tests skip during the main suite; Make invokes them explicitly with
 `SHIPSHAPE_FT_PHASE=prepare` and `verify` around the restart. Both phases execute
@@ -179,7 +175,7 @@ AWS environments. Repeated direct runs can exhaust persistent fixture budgets.
 
 ## Separate Lambda boundary checks
 
-`make unit-tests` also exercises representative Lambda payload-v2 events.
+`make test` also exercises representative Lambda payload-v2 events.
 `make lambda-smoke` independently checks the packaged bootstrap through AWS's
 AL2023 Runtime Interface Emulator, in memory mode. It does not replace or extend
 this full HTTP/SES/DynamoDB suite, require SAM, or enable LocalStack's Lambda
@@ -187,15 +183,8 @@ service. See [local Lambda verification](lambda-local.md).
 
 ## CI cleanup
 
-Make leaves services running. CI must clean up while preserving test failure:
-
-```sh
-#!/bin/sh
-set -eu
-trap 'make ft-reset' EXIT
-make functional-tests
-```
-
-Use dedicated workspaces/daemons or distinct Compose project names and published
-ports for parallel jobs. Do not upload raw inbox contents, token fixtures, or
+`make functional-tests` cleans its project and volumes with an EXIT trap while
+preserving failure status. A killed process or daemon failure may still need
+manual cleanup of the showboat-ft project. Use dedicated workspaces/daemons or
+distinct project names for parallel jobs; no FT host ports are needed. Do not upload raw inbox contents, token fixtures, or
 credential-containing diagnostics.

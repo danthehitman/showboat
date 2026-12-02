@@ -34,6 +34,7 @@ type Config struct {
 	AuthRequestsPerMinute int
 	LogLevel              slog.Level
 	DevLogOTP             bool
+	BrowserOrigin         string
 }
 
 func Load() (Config, error) {
@@ -90,6 +91,13 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("SHIPSHAPE_LISTEN_ADDR must be 127.0.0.1:8080 or 0.0.0.0:8080")
 	}
 	cfg := Config{ListenAddress: addr, AdminEmails: emails, Backend: backend, AuthRequestsPerMinute: 30, LogLevel: slog.LevelInfo, DevLogOTP: logOTP == "true"}
+	cfg.BrowserOrigin = os.Getenv("SHIPSHAPE_BROWSER_ORIGIN")
+	if cfg.BrowserOrigin != "" {
+		origin, err := url.Parse(cfg.BrowserOrigin)
+		if err != nil || origin.Scheme != "https" || origin.Hostname() == "" || origin.User != nil || origin.Port() == "443" || cfg.BrowserOrigin != "https://"+origin.Host || strings.ToLower(origin.Host) != origin.Host {
+			return Config{}, fmt.Errorf("SHIPSHAPE_BROWSER_ORIGIN must be an exact HTTPS origin without credentials, path, query or fragment")
+		}
+	}
 	switch strings.ToLower(os.Getenv("SHIPSHAPE_LOG_LEVEL")) {
 	case "", "info":
 	case "debug":

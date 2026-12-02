@@ -20,7 +20,7 @@ func Guard(authRequestsPerMinute int, logger *slog.Logger) func(http.Handler) ht
 			w.Header().Set("Cache-Control", "no-store")
 			w.Header().Set("X-Content-Type-Options", "nosniff")
 			w.Header().Set("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
-			if strings.HasPrefix(r.URL.Path, "/auth/") && !limiter.allow(r.RemoteAddr) {
+			if (strings.HasPrefix(r.URL.Path, "/auth/") || r.URL.Path == "/api/browser/otp" || r.URL.Path == "/api/browser/session") && !limiter.allow(r.RemoteAddr) {
 				return weberror.TooManyRequestsError{}
 			}
 			next.ServeHTTP(w, r)

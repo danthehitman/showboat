@@ -13,8 +13,7 @@ services:
       AWS_SECRET_ACCESS_KEY: "test"
       EAGER_SERVICE_LOADING: "1"
       DEBUG: "0"
-    ports:
-      - "127.0.0.1:4566:4566"
+    # No published ports: destructive tests use their own private network.
     volumes:
       - ./shipshape/api/ft/localstack-init.sh:/etc/localstack/init/ready.d/10-shipshape.sh:ro
     healthcheck:
@@ -39,7 +38,8 @@ services:
       # Local convenience only; the aws backend rejects this opt-in.
       SHIPSHAPE_DEV_LOG_OTP: "${SHIPSHAPE_DEV_LOG_OTP:-true}"
       SHIPSHAPE_LISTEN_ADDR: "0.0.0.0:8080"
-      SHIPSHAPE_ADMIN_EMAILS: "ft-admin@example.com,lifecycle@example.com,replacement@example.com,attempts@example.com,requests@example.com,concurrent@example.com,issuance@example.com,expiry@example.com,restart@example.com,danthehitman@gmail.com"
+      SHIPSHAPE_ADMIN_EMAILS: "ft-admin@example.com,browser@example.com,lifecycle@example.com,replacement@example.com,attempts@example.com,requests@example.com,concurrent@example.com,issuance@example.com,expiry@example.com,restart@example.com,danthehitman@gmail.com"
+      SHIPSHAPE_BROWSER_ORIGIN: "https://localhost:18443"
       SHIPSHAPE_AUTH_REQUESTS_PER_MINUTE: "300"
       SHIPSHAPE_BACKEND: "local-aws"
       SHIPSHAPE_AWS_ENDPOINT: "http://localstack:4566"
@@ -48,8 +48,6 @@ services:
       SHIPSHAPE_EMAIL_FROM: "shipshape@example.com"
       # Public fixture key, NOT a deployment secret. Stable across API restarts.
       SHIPSHAPE_OTP_KEY: "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-    ports:
-      - "127.0.0.1:${SHIPSHAPE_FT_PORT:-18080}:8080"
     depends_on:
       localstack:
         condition: service_healthy

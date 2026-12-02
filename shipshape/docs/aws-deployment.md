@@ -66,7 +66,7 @@ not a Terraform resource or data source, so its value never enters state/plans.
 
 ```sh
 make tf-check
-make unit-tests
+make test
 make lambda-smoke
 make lambda-zip
 ```

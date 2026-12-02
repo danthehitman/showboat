@@ -12,8 +12,9 @@ with a different architecture; discuss proposed deviations with the user first.
   `docs/showboat-ui-and-shipshape.md`. Start with vanilla HTML/CSS/JS and zero
   runtime libraries; discuss additions. Browser session direction is agreed in
   `docs/browser-sessions-and-hosting.md`: host-only HttpOnly cookie on separate
-  browser routes, preserving existing bearer routes. CSRF/route contracts,
-  hosting migration and GitHub authorization need review before implementation.
+  browser routes, preserving existing bearer routes. Cookie routes and exact
+  Origin + custom-header CSRF checks are implemented locally, not deployed.
+  Hosting migration and GitHub authorization still need review.
 - `arkcolabs.com` is intended as public Showboat development, with authenticated
   and authorized private workbench/admin operations. Development is not private
   or security-relaxed. Future production has separate data, secrets and sessions;
@@ -122,6 +123,22 @@ internal/
   local-aws's SHIPSHAPE_DEV_LOG_OTP opt-in. AWS must reject that opt-in.
   See `shipshape/docs/http-observability.md` for scope and tests.
 
+### Browser UI and local preview
+
+- UI lives in `web/`, with Node built-in unit tests in `web/test/unit/`;
+  `make test` runs JS and Go unit tests without npm install. No runtime libraries
+  or bundler yet. Everyday lifecycle is `make up`, `down`, `logs`; do not add
+  targets for every UI/backend combination.
+- `make up` starts the showboat-dev Compose project: local TLS static/proxy
+  entrypoint, API and LocalStack with fake credentials. The proxy has a fixed
+  Compose API upstream and no AWS clients. Ignored local certificates; no trust
+  changes, insecure cookies or real AWS calls. Do not deploy this dev server.
+- Never read OTPs from logs in automated tests; use injected senders in unit
+  tests or LocalStack SES inspection in functional/browser checks. Terminal OTP
+  viewing is a manual-only local-development convenience.
+- Render user/model content as text, not HTML. Keep session/network failures
+  distinct from confirmed logout and clear private state on confirmed invalidity.
+
 ### Python
 
 Use the same `core/{iface,model,error}`, `application/service`, infrastructure,
@@ -162,10 +179,12 @@ its tradeoffs with the user before establishing the Rust conventions.
   without an explicitly agreed isolation and permission design.
 - Current deployed API authentication is **opaque bearer sessions**. Existing
   bearer routes return the token at sign-in and authenticate through Authorization;
-  never add cookie fallback there or accept credentials from URLs. Browser cookie
-  transport is approved in principle, not implemented: use separate browser routes,
-  host-only Secure/HttpOnly cookies, explicit CSRF protection and no token JSON
-  response. Resolve details in `docs/browser-sessions-and-hosting.md` first.
+  never add cookie fallback there or accept credentials from URLs. Local browser
+  routes are cookie-only and opt-in via SHIPSHAPE_BROWSER_ORIGIN; they reject
+  Authorization headers. Preserve host-only Secure/HttpOnly/SameSite cookies,
+  exact Origin + X-Showboat-Request CSRF checks, no token JSON, no CORS and no-store.
+  Cloud configuration has not enabled browser routes. See
+  `docs/browser-sessions-and-hosting.md` before deployment.
 - JWTs, MCP/service credentials, CORS and cross-site SSO require separate decisions.
   No auth tokens in browser JavaScript storage. User sessions are not automatically
   agent/service credentials. Revisit per-email session replacement before sharing
@@ -302,8 +321,8 @@ test/
   tests; inject real dependencies such as the clock explicitly instead.
 - In-process handler/component tests belong in `test/unit/`; tests requiring a
   running external environment belong in `test/functional/`.
-- `make unit-tests` runs the Go unit suite; `make functional-tests` runs the
-  HTTP/SES/DynamoDB suite; `make lambda-smoke` independently checks the runtime.
+- `make test` runs JavaScript and Go unit suites; `make functional-tests` runs
+  the isolated HTTP/SES/DynamoDB suite; `make lambda-smoke` checks the runtime.
 - Plain `go test ./...` still discovers unit tests. For cross-package coverage,
   use `-coverpkg=./internal/...` rather than relying on default package coverage.
 
@@ -322,7 +341,7 @@ test/
   ```
 
 - Local functional tests use Go's `testing` package, Docker Compose, and root
-  Make targets: `ft-up`, `functional-tests`, `ft-logs`, `ft-down`, and `ft-reset`.
+  Make targets: `up`, `down`, `logs`, `test`, and isolated `functional-tests`.
   See `shipshape/docs/functional-testing.md`. Keep external tests behind the
   `functional` build tag, require an explicit test URL, and disable test caching.
   Tests must not read OTPs from application logs or add credential backdoor routes.
@@ -331,8 +350,10 @@ test/
   API/runner containers are non-root; LocalStack uses its vendor defaults. Do not
   mount a Docker socket or host credentials. Emulator state is ephemeral across
   emulator restarts; only API-restart persistence is currently claimed.
-  Make leaves the FT environment running; clean up agent-started verification
-  environments before finishing unless the user explicitly requests otherwise.
+  Functional tests use private-network showboat-ft containers, with no published
+  ports and automatic cleanup (including fixture volumes) on success/failure.
+  They must not reset the separate showboat-dev environment. Clean up any other
+  agent-started environments unless the user explicitly asks to keep them.
 - Establish Python and Rust verification commands when those components exist;
   do not claim unconfigured checks have run.
 - Run `git diff --check`. Clean up any servers or other processes started for tests.

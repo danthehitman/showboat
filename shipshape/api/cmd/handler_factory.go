@@ -25,5 +25,8 @@ func ComposeHandler(ctx context.Context, cfg config.Config, logger *slog.Logger)
 // BuildHandler is pure wiring over service interfaces: no context, no I/O, no
 // errors, so tests can supply fakes without any provider.
 func BuildHandler(authService iface.AuthService, cfg config.Config, logger *slog.Logger) http.Handler {
+	if cfg.BrowserOrigin != "" {
+		return web.NewBrowserHandler(authService, cfg.AuthRequestsPerMinute, logger, cfg.BrowserOrigin)
+	}
 	return web.NewHandler(authService, cfg.AuthRequestsPerMinute, logger)
 }
