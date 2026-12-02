@@ -1,4 +1,4 @@
-<!-- prize-agent: stacks/go.md @ 1237915 -->
+<!-- prize-agent: stacks/go.md @ f050286 -->
 # Go
 
 Applies the [architecture](../architecture.md) and [testing](../testing.md) guides to Go.
@@ -14,6 +14,15 @@ Applies the [architecture](../architecture.md) and [testing](../testing.md) guid
 - Load and validate settings at startup. Wire constructors by hand with one provider per environment; select the provider at the composition root. Missing dependencies fail startup rather than triggering a fallback.
 - Default to `net/http`, `encoding/json`, and `log/slog`. Database drivers, SDKs, and other third-party modules require project approval.
 - Pass `context.Context` through request-driven services and adapters. Use typed or sentinel errors and `errors.Is`/`errors.As`; map application errors to public responses only at the delivery boundary. Do not expose raw dependency errors or log credentials.
+
+## Approved when needed
+
+These are approved choices for the listed roles, not default dependencies. Get explicit project approval before adding a dependency and record it in the project's exceptions.
+
+- AWS SDK for Go v2 for AWS service clients; import only the modules the app needs.
+- `github.com/aws/aws-lambda-go` for a Go Lambda entrypoint.
+- `github.com/awslabs/aws-lambda-go-api-proxy` when adapting API Gateway HTTP API payload-v2 events to an existing `net/http` handler.
+- `github.com/felixge/httpsnoop` when wrapping an HTTP response for instrumentation must preserve optional `http.ResponseWriter` interfaces.
 
 ## Verification
 
