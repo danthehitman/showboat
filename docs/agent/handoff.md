@@ -6,7 +6,8 @@ Adoption and exception review are complete. No implementation is in flight.
 Start with phase 1 of [the plan](plan.md).
 
 ## Open threads
-No work or public-facing material has been selected for the first spread.
+- No work or public-facing material has been selected for the first spread.
+- Guide copies are behind prize-agent (testing, compose, go). Wait for its update-stack skill to sync them.
 
 ## Parked
 - Whether Shipshape eventually stays here or moves out.
