@@ -83,7 +83,11 @@
   Maintain accessible contrast and visible focus in the chosen design.
 - Approved dev tool: pinned standalone Biome on `PATH`, not the container image,
   so `make check` stays Docker-free. No browser runtime dependency.
-- (adopted) No Playwright harness. Local HTTPS uses the fixed Go preview proxy
-  rather than nginx.
-- (adopted) Existing CloudFront cache, forwarding, and global error fallback settings
-  remain unchanged until a separately reviewed cutover; they are not the Showboat design.
+- Defer Playwright until a real edition is available. Test critical browser
+  behavior (direct links, session refresh, and logout), not styling or DOM structure.
+- Local HTTPS uses the fixed Go preview proxy rather than nginx. Keep it local-only;
+  forward edition requests to the app rather than implementing rendering in the proxy.
+- Keep the old site's CloudFront cache, forwarding, and error fallback until a
+  separately reviewed cutover. Showboat must preserve edition `404`s, keep
+  authenticated responses out of shared caches, and never forward credentials
+  to the static origin.
