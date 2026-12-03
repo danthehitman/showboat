@@ -34,8 +34,16 @@
 - Require explicit opt-in for local modes; direct execution binds loopback by default.
   Use explicit emulator endpoints, fake credentials, and a stable fixture key for local
   AWS. Never fall back on readiness failures or construct the real AWS provider in unit
-  tests. Keep the pinned tokenless LocalStack inbox local. Do not deploy the Go preview
+  tests. Keep the LocalStack inbox local. Keep LocalStack pinned by version and digest
+  to the tokenless community image. Don't bump to calendar-versioned images or `latest`;
+  follow [LocalStack version](../../shipshape/docs/functional-testing.md#localstack-version)
+  before changing the pin. Never commit a LocalStack token. Do not deploy the Go preview
   server or relax cookie security. See [functional testing](../../shipshape/docs/functional-testing.md).
+- HTTP and Lambda entrypoints share `cmd.ComposeHandler`; don't duplicate service wiring
+  or routes. Lambda accepts API Gateway HTTP API payload-v2 events, including Function
+  URL events, and preserves RawPath. Don't enable v1 or ALB events without event and
+  route tests. The RIE image and `make lambda-smoke` are local checks, not deployment
+  artifacts or evidence that cloud IAM and API Gateway work.
 - Never log credentials except for the explicit local-only exception below. Use server-generated
   request IDs and trusted route patterns; omit raw URLs, request values, personal data,
   and raw dependency errors. See [HTTP observability](../../shipshape/docs/http-observability.md).
@@ -45,7 +53,9 @@
 
 ### AWS and hosting
 
-- Use the personal AWS target. Cloud mode requires Lambda and role credentials, disables
+- Target only personal account `961720441535` in `us-east-1`, using the `arkcolabs`
+  profile. Every Terraform root pins this account and region; never point Showboat at
+  another account. Cloud mode requires Lambda and role credentials, disables
   developer mode and SDK endpoint overrides, and never falls back to a local backend.
   Read the OTP key from a separately created SSM SecureString; no raw values in Terraform,
   Lambda environment variables, or logs. Key creation must not silently overwrite an
@@ -69,6 +79,19 @@
   `aws-lambda-go` for the Lambda runtime; `aws-lambda-go-api-proxy` for adapting
   HTTP API payload-v2 events to `net/http`; `httpsnoop` for capturing HTTP responses
   while preserving optional `ResponseWriter` interfaces. New dependencies still need approval.
+
+### Tools and images
+
+Approved for local development, testing, builds, and infrastructure; none are browser
+runtime dependencies. Version changes or additions need approval.
+
+- Terraform `1.17.1`, downloaded and checksum-verified by `scripts/terraform.sh`, and
+  the HashiCorp AWS provider `~> 6.0`, locked by each root's `.terraform.lock.hcl`.
+- Container images: `golang:1.26-alpine` and `alpine:3.23` for builds and runtime;
+  digest-pinned `localstack/localstack:4.12.0` for local AWS emulation; digest-pinned
+  `public.ecr.aws/lambda/provided:al2023` with RIE for the local Lambda smoke test.
+- Node `22+` as a dev-only test runner. `web/package.json` declares no npm dependencies,
+  and no npm install is needed.
 
 ### Local logging
 

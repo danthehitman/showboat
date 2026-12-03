@@ -13,8 +13,8 @@ Stack: Go, vanilla HTML/CSS/JavaScript, Docker Compose, AWS/Terraform.
 - `make up`, `make logs`, `make down` — local HTTPS development; see the [UI guide](web/README.md).
 - `make functional-tests` — clean isolated suite; `make ft-up` and `make ft-down` support
   manual inspection. See the [FT workflow](shipshape/docs/functional-testing.md).
-- `make lambda-smoke` — not run in the survey.
-- `make tf-check` — equivalent offline format, validation, and mock-provider tests passed for all three roots.
+- `make lambda-smoke` — build and invoke the packaged Lambda locally through RIE; cleans up afterward.
+- `make tf-check` — offline Terraform format, validation, and mock-provider tests for all three roots; no AWS writes.
 
 Read [principles](docs/agent/principles.md) for project rules and before changing
 auth or infrastructure. See the [plan](docs/agent/plan.md),
