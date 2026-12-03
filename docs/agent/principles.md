@@ -73,13 +73,6 @@
 
 ## Exceptions
 
-### Go dependencies
-
-- Approved Go dependencies: AWS SDK v2 for DynamoDB, SES, and SSM;
-  `aws-lambda-go` for the Lambda runtime; `aws-lambda-go-api-proxy` for adapting
-  HTTP API payload-v2 events to `net/http`; `httpsnoop` for capturing HTTP responses
-  while preserving optional `ResponseWriter` interfaces. New dependencies still need approval.
-
 ### Tools and images
 
 Approved for local development, testing, builds, and infrastructure; none are browser
