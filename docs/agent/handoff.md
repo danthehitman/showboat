@@ -2,12 +2,13 @@
 Branch: main
 
 ## Where we are
-Adoption and exception review are complete. No implementation is in flight.
-Start with phase 1 of [the plan](plan.md).
+Copied guides are at prize-agent 0e7f08d (update-stack run complete), and the Go
+code matches the updated Go guide. No implementation is in flight. Start with
+phase 1 of [the plan](plan.md).
 
 ## Open threads
 - No work or public-facing material has been selected for the first spread.
-- Guide copies are behind prize-agent (testing, compose, go). Wait for its update-stack skill to sync them.
+- Biome wasn't installed in the last session, so the web part of `make check` wasn't run.
 
 ## Parked
 - Whether Shipshape eventually stays here or moves out.
