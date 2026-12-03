@@ -14,7 +14,7 @@ import (
 
 	"github.com/aws/aws-lambda-go/events"
 
-	coreerror "shipshape/internal/core/error"
+	"shipshape/internal/core/apperror"
 	"shipshape/internal/core/model"
 	"shipshape/internal/web"
 	lambdahandler "shipshape/internal/web/lambda"
@@ -25,13 +25,13 @@ type authStub struct{}
 func (authStub) RequestOTP(context.Context, string) error { return nil }
 func (authStub) CreateSession(_ context.Context, email, code string) (string, time.Time, error) {
 	if email != "dan@example.com" || code != "123456" {
-		return "", time.Time{}, coreerror.ErrUnauthorized
+		return "", time.Time{}, apperror.ErrUnauthorized
 	}
 	return "fixture-token", time.Date(2030, 1, 1, 0, 0, 0, 0, time.UTC), nil
 }
 func (authStub) Authenticate(_ context.Context, token string) (*model.Principal, error) {
 	if token != "fixture-token" {
-		return nil, coreerror.ErrUnauthorized
+		return nil, apperror.ErrUnauthorized
 	}
 	return &model.Principal{Email: "dan@example.com"}, nil
 }

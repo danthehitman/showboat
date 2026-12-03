@@ -4,7 +4,7 @@ import (
 	"log/slog"
 	"testing"
 
-	"shipshape/internal/web/config"
+	"shipshape/internal/config"
 )
 
 func TestLogLevelConfiguration(t *testing.T) {

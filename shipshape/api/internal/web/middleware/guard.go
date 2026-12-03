@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	weberror "shipshape/internal/web/error"
+	"shipshape/internal/web/weberror"
 )
 
 // Guard applies response headers and auth-route rate limits.

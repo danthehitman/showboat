@@ -13,10 +13,10 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/ssm"
 
 	"shipshape/internal/application/service"
+	"shipshape/internal/config"
 	"shipshape/internal/core/iface"
 	dbdynamo "shipshape/internal/infrastructure/dynamodb"
 	"shipshape/internal/infrastructure/parameterstore"
-	"shipshape/internal/web/config"
 )
 
 // AWSServiceProvider targets real AWS from the Lambda runtime using the

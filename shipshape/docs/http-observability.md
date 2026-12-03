@@ -92,7 +92,7 @@ mux.Handle("GET /example", middleware.ErrorHandler(logger, router.handle))
 
 - `middleware.AppHandler` returns an error; `ErrorHandler` writes its mapped
   response once. Routers no longer duplicate generic error mapping/logging.
-- `web/error` owns transport error types and maps application errors. Known
+- `web/weberror` owns transport error types and maps application errors. Known
   errors preserve 400/401/415/429 responses; unknown failures get generic 500.
 - Public messages must be fixed, safe text. Never wrap SDK/parser text into a
   public BadRequestError. Wrapped errors retain their classification.
@@ -128,7 +128,7 @@ proxy responses.
 
 ## Verification
 
-Unit/in-process tests live under `test/unit/web/middleware/`, `web/config/`, and
+Unit/in-process tests live under `test/unit/web/middleware/`, `config/`, and
 `web/observability_test.go`. They cover mapping/correlation/redaction, unknown
 paths/redirects, partial and failed writes, informational/duplicate headers,
 optional interfaces, reader-from accounting, debug health, concurrent IDs,

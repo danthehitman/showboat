@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	coreerror "shipshape/internal/core/error"
+	"shipshape/internal/core/apperror"
 	"shipshape/internal/core/iface"
 	"shipshape/internal/core/model"
 )
@@ -117,7 +117,7 @@ func (a *AuthService) CreateSession(ctx context.Context, email, code string) (st
 		return "", time.Time{}, err
 	}
 	if !ok {
-		return "", time.Time{}, coreerror.ErrUnauthorized
+		return "", time.Time{}, apperror.ErrUnauthorized
 	}
 	now := a.now().UTC()
 	valid := false
@@ -141,7 +141,7 @@ func (a *AuthService) CreateSession(ctx context.Context, email, code string) (st
 		return "", time.Time{}, err
 	}
 	if !valid {
-		return "", time.Time{}, coreerror.ErrUnauthorized
+		return "", time.Time{}, apperror.ErrUnauthorized
 	}
 	raw := make([]byte, 32)
 	if _, err := rand.Read(raw); err != nil {
@@ -158,7 +158,7 @@ func (a *AuthService) CreateSession(ctx context.Context, email, code string) (st
 
 func (a *AuthService) Authenticate(ctx context.Context, token string) (*model.Principal, error) {
 	if token == "" {
-		return nil, coreerror.ErrUnauthorized
+		return nil, apperror.ErrUnauthorized
 	}
 	digest := sha256.Sum256([]byte(token))
 	session, err := a.store.FindSession(ctx, digest)
@@ -166,7 +166,7 @@ func (a *AuthService) Authenticate(ctx context.Context, token string) (*model.Pr
 		return nil, err
 	}
 	if session == nil {
-		return nil, coreerror.ErrUnauthorized
+		return nil, apperror.ErrUnauthorized
 	}
 	// A session is only as good as the account behind it: removing a user
 	// revokes their session on the next request, not at expiry.
@@ -181,7 +181,7 @@ func (a *AuthService) Authenticate(ctx context.Context, token string) (*model.Pr
 		if err := a.store.DeleteSession(ctx, digest); err != nil {
 			return nil, err
 		}
-		return nil, coreerror.ErrUnauthorized
+		return nil, apperror.ErrUnauthorized
 	}
 	return &model.Principal{Email: session.Email}, nil
 }

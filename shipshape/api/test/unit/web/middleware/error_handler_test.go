@@ -12,10 +12,10 @@ import (
 	"strings"
 	"testing"
 
-	coreerror "shipshape/internal/core/error"
-	weberror "shipshape/internal/web/error"
+	"shipshape/internal/core/apperror"
 	"shipshape/internal/web/middleware"
 	"shipshape/internal/web/utils"
+	"shipshape/internal/web/weberror"
 )
 
 func TestCentralErrorMapping(t *testing.T) {
@@ -25,7 +25,7 @@ func TestCentralErrorMapping(t *testing.T) {
 		status int
 		body   string
 	}{
-		{"unauthorized", fmt.Errorf("private-wrapper-secret: %w", coreerror.ErrUnauthorized), 401, "authentication required"},
+		{"unauthorized", fmt.Errorf("private-wrapper-secret: %w", apperror.ErrUnauthorized), 401, "authentication required"},
 		{"bad request", weberror.BadRequestError{Message: "invalid email"}, 400, "invalid email"},
 		{"wrapped pointer", fmt.Errorf("private-wrapper-secret: %w", &weberror.BadRequestError{Message: "invalid email"}), 400, "invalid email"},
 		{"unsupported media", weberror.UnsupportedMediaTypeError{Message: "application/json required"}, 415, "application/json required"},

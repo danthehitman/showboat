@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strings"
 
-	weberror "shipshape/internal/web/error"
 	"shipshape/internal/web/utils"
+	"shipshape/internal/web/weberror"
 )
 
 // AppHandler returns errors before writing a successful response. The outer

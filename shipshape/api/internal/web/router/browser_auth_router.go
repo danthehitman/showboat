@@ -5,12 +5,12 @@ import (
 	"log/slog"
 	"net/http"
 
-	coreerror "shipshape/internal/core/error"
+	"shipshape/internal/core/apperror"
 	"shipshape/internal/core/iface"
 	"shipshape/internal/web/dto"
-	weberror "shipshape/internal/web/error"
 	"shipshape/internal/web/middleware"
 	"shipshape/internal/web/utils"
+	"shipshape/internal/web/weberror"
 )
 
 type BrowserAuthRouter struct {
@@ -54,7 +54,7 @@ func (router *BrowserAuthRouter) createSession(w http.ResponseWriter, r *http.Re
 func (router *BrowserAuthRouter) me(w http.ResponseWriter, r *http.Request) error {
 	principal, err := router.auth.Authenticate(r.Context(), utils.BrowserToken(r))
 	if err != nil {
-		if errors.Is(err, coreerror.ErrUnauthorized) {
+		if errors.Is(err, apperror.ErrUnauthorized) {
 			utils.ClearBrowserSession(w)
 		}
 		return err
@@ -65,7 +65,7 @@ func (router *BrowserAuthRouter) me(w http.ResponseWriter, r *http.Request) erro
 func (router *BrowserAuthRouter) logout(w http.ResponseWriter, r *http.Request) error {
 	token := utils.BrowserToken(r)
 	if _, err := router.auth.Authenticate(r.Context(), token); err != nil {
-		if errors.Is(err, coreerror.ErrUnauthorized) {
+		if errors.Is(err, apperror.ErrUnauthorized) {
 			utils.ClearBrowserSession(w)
 		}
 		return err

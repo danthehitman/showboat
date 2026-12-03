@@ -12,10 +12,10 @@ import (
 	awsses "github.com/aws/aws-sdk-go-v2/service/ses"
 
 	"shipshape/internal/application/service"
+	"shipshape/internal/config"
 	"shipshape/internal/core/iface"
 	dbdynamo "shipshape/internal/infrastructure/dynamodb"
 	"shipshape/internal/infrastructure/email"
-	"shipshape/internal/web/config"
 )
 
 // LocalAWSServiceProvider targets the LocalStack emulator with explicit

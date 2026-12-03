@@ -32,14 +32,14 @@ internal/core/
 │   ├── auth_model.go          # OTP and session state
 │   ├── principal_model.go     # Authenticated identity
 │   └── user_model.go          # An account permitted to sign in
-└── error/
+└── apperror/
     └── errors.go              # Transport-independent application errors
 ```
 
 Interfaces depend on core models, never on application, infrastructure, or web.
 Implementations declare compile-time interface conformance. Core models carry
-no JSON or storage tags; transport representations remain in DTOs. Import the
-error package as `coreerror` to distinguish it from standard-library errors.
+no JSON or storage tags; transport representations remain in DTOs. The error
+package is `apperror` so it doesn't shadow the built-in `error` type.
 
 ### Service naming
 
@@ -62,7 +62,7 @@ internal/web/
 │   ├── auth.go                # Named request/response types and validation
 │   ├── error.go               # Shared error response shape
 │   └── health.go              # Process-readiness response
-├── error/
+├── weberror/
 │   └── errors.go              # Public-safe transport errors and HTTP mapping
 ├── lambda/
 │   └── handler.go             # Payload-v2 Lambda event/HTTP conversion
@@ -72,12 +72,13 @@ internal/web/
 │   ├── request_context.go     # Request ID/logger and trusted route context
 │   ├── request_logger.go      # Safe completion logs around the whole chain
 │   └── response_capture.go    # Status/body-byte and writer-interface preservation
-├── config/
-│   └── config.go              # Runtime settings and fail-closed validation
 └── utils/
     ├── json.go                # Strict JSON decoding and response writing
     └── bearer_token.go        # Authorization header credential extraction
 ```
+
+Runtime settings and fail-closed validation live in `internal/config/config.go`,
+outside the web layer; only `cmd/` imports them.
 
 Routers depend on core service contracts, not concrete application services.
 DTOs own JSON tags and transport-format validation; application policy remains
@@ -103,12 +104,12 @@ test/
 ├── unit/
 │   ├── application/service/   # Policies and optimistic-retry regressions
 │   ├── cmd/                   # Provider selection/wiring and fail-closed behavior
+│   ├── config/                # Runtime settings validation
 │   ├── infrastructure/        # AWS SDK adapter request/error behavior
 │   └── web/
 │       ├── server_test.go
 │       ├── observability_test.go
 │       ├── middleware/         # Logging, mapping, streaming interface behavior
-│       ├── config/config_test.go
 │       ├── dto/auth_test.go
 │       └── utils/bearer_token_test.go
 └── functional/               # HTTP, emulator, concurrency, restart phases
@@ -117,7 +118,7 @@ test/
 Unit tests import production packages and exercise public contracts. The auth
 service receives its clock explicitly (`time.Now` in production), allowing
 expiry tests without accessing private fields. Configuration validation lives
-in `web/config`, not private entrypoint helpers. In-process HTTP tests remain
+in `internal/config`, which only `cmd/` imports. In-process HTTP tests remain
 in the unit tree; externally hosted HTTP tests use the functional build tag.
 
 ### Lambda entrypoint

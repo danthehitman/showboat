@@ -6,7 +6,7 @@ import (
 	"mime"
 	"net/http"
 
-	weberror "shipshape/internal/web/error"
+	"shipshape/internal/web/weberror"
 )
 
 // DecodeJSON enforces the common HTTP body contract and returns public-safe

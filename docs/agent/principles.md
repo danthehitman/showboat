@@ -80,7 +80,7 @@ runtime dependencies. Version changes or additions need approval.
 
 - Terraform `1.17.1`, downloaded and checksum-verified by `scripts/terraform.sh`, and
   the HashiCorp AWS provider `~> 6.0`, locked by each root's `.terraform.lock.hcl`.
-- Container images: `golang:1.26-alpine` and `alpine:3.23` for builds and runtime;
+- Container images: `golang:1.26.11-alpine` and `alpine:3.23` for builds and runtime;
   digest-pinned `localstack/localstack:4.12.0` for local AWS emulation; digest-pinned
   `public.ecr.aws/lambda/provided:al2023` with RIE for the local Lambda smoke test.
 - Node `22+` as a dev-only test runner. `web/package.json` declares no npm dependencies,

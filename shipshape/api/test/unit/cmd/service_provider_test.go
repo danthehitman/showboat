@@ -14,7 +14,7 @@ import (
 	"testing"
 
 	"shipshape/cmd"
-	"shipshape/internal/web/config"
+	"shipshape/internal/config"
 )
 
 // fakeAWS stands in for LocalStack: DynamoDB (JSON, X-Amz-Target) and SES v1

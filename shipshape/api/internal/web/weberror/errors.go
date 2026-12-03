@@ -5,7 +5,7 @@ import (
 	"errors"
 	"net/http"
 
-	coreerror "shipshape/internal/core/error"
+	"shipshape/internal/core/apperror"
 	"shipshape/internal/web/dto"
 )
 
@@ -42,7 +42,7 @@ type publicError interface{ publicResponse() (int, string) }
 // Response maps wrapped application/transport errors without exposing unknown
 // error text. Unknown errors always get the same generic 500 response.
 func Response(err error) (int, dto.ErrorResponse) {
-	if errors.Is(err, coreerror.ErrUnauthorized) {
+	if errors.Is(err, apperror.ErrUnauthorized) {
 		return http.StatusUnauthorized, dto.ErrorResponse{Error: "authentication required"}
 	}
 	var public publicError

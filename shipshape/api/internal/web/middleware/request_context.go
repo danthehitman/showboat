@@ -22,15 +22,13 @@ func RequestID(ctx context.Context) string {
 }
 
 // LoggerFromContext includes the server-generated request ID when instrumentation
-// is installed. fallback keeps routers/error handlers usable independently.
-func LoggerFromContext(ctx context.Context, fallback *slog.Logger) *slog.Logger {
+// is installed; otherwise it returns logger. Callers always pass the logger
+// they were constructed with; there is no global default.
+func LoggerFromContext(ctx context.Context, logger *slog.Logger) *slog.Logger {
 	if state, ok := ctx.Value(requestContextKey{}).(*requestContext); ok {
 		return state.logger
 	}
-	if fallback != nil {
-		return fallback
-	}
-	return slog.Default()
+	return logger
 }
 
 // Only call at an AppHandler boundary. At that point ServeMux has matched an

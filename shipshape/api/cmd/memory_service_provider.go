@@ -6,10 +6,10 @@ import (
 	"time"
 
 	"shipshape/internal/application/service"
+	"shipshape/internal/config"
 	"shipshape/internal/core/iface"
 	"shipshape/internal/infrastructure/email"
 	"shipshape/internal/infrastructure/memory"
-	"shipshape/internal/web/config"
 )
 
 // MemoryServiceProvider is the lightweight local environment: in-process

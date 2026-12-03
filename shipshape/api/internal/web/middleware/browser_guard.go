@@ -3,7 +3,7 @@ package middleware
 import (
 	"net/http"
 
-	weberror "shipshape/internal/web/error"
+	"shipshape/internal/web/weberror"
 )
 
 // BrowserGuard isolates cookie transport and prevents CSRF, including login

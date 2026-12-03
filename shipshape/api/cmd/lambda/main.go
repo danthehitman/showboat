@@ -9,7 +9,7 @@ import (
 	"github.com/aws/aws-lambda-go/lambda"
 
 	"shipshape/cmd"
-	"shipshape/internal/web/config"
+	"shipshape/internal/config"
 	lambdahandler "shipshape/internal/web/lambda"
 )
 

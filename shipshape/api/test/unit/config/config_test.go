@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"shipshape/internal/web/config"
+	"shipshape/internal/config"
 )
 
 func TestListenAddress(t *testing.T) {

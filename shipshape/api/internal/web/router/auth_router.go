@@ -6,9 +6,9 @@ import (
 
 	"shipshape/internal/core/iface"
 	"shipshape/internal/web/dto"
-	weberror "shipshape/internal/web/error"
 	"shipshape/internal/web/middleware"
 	"shipshape/internal/web/utils"
+	"shipshape/internal/web/weberror"
 )
 
 const genericOTPMessage = "If the email is authorized, a verification code has been sent."

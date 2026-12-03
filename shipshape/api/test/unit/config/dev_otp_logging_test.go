@@ -3,7 +3,7 @@ package config_test
 import (
 	"testing"
 
-	"shipshape/internal/web/config"
+	"shipshape/internal/config"
 )
 
 func TestLocalOTPLoggingOptIn(t *testing.T) {

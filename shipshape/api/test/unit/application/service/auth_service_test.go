@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"shipshape/internal/application/service"
-	coreerror "shipshape/internal/core/error"
+	"shipshape/internal/core/apperror"
 	"shipshape/internal/core/model"
 	"shipshape/internal/infrastructure/memory"
 )
@@ -60,7 +60,7 @@ func login(t *testing.T, a *service.AuthService, code string) string {
 }
 func unauthorized(t *testing.T, err error) {
 	t.Helper()
-	if !errors.Is(err, coreerror.ErrUnauthorized) {
+	if !errors.Is(err, apperror.ErrUnauthorized) {
 		t.Fatalf("want unauthorized, got %v", err)
 	}
 }

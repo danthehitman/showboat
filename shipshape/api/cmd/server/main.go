@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"shipshape/cmd"
-	"shipshape/internal/web/config"
+	"shipshape/internal/config"
 )
 
 func main() {

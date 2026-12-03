@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"log/slog"
 
+	"shipshape/internal/config"
 	"shipshape/internal/core/iface"
-	"shipshape/internal/web/config"
 )
 
 // ServiceProvider supplies fully constructed application services for one

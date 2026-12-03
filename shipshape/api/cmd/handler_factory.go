@@ -6,9 +6,9 @@ import (
 	"log/slog"
 	"net/http"
 
+	"shipshape/internal/config"
 	"shipshape/internal/core/iface"
 	"shipshape/internal/web"
-	"shipshape/internal/web/config"
 )
 
 // ComposeHandler selects the environment's service provider and builds the
